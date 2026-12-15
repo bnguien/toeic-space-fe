@@ -43,6 +43,8 @@
 /* ---------- Trend ---------- */
 
 .trend {
+  /* With few points the outer hit slices reach past the plot; they must not widen the page. */
+  overflow-x: clip;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: var(--chart-height, 168px) auto;

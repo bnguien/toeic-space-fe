@@ -3,24 +3,30 @@ import {
   BookOpen,
   CalendarDays,
   CheckCheck,
+  Ellipsis,
   Check,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  ClipboardList,
   FileText,
   GraduationCap,
+  MessageSquareText,
   Receipt,
   UserCheck,
+  Video,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser, type AuthUser } from "@/modules/auth";
+import { Menu } from "@/shared/components/ui";
 import { badge, centers, destination, validId, type NotificationDto } from "./model";
+import { isMaterialNotice, openPath } from "./materialDestination";
 import { countQuery, detailQuery, listQuery, message, useRead } from "./data";
 import s from "./Notifications.module.css";
 
-const icons = new Map([
+const icons = new Map<string, ReactNode>([
   ["ActiveAccountCreated", <UserCheck size={19} />],
   ["ExamAttemptScored", <ClipboardCheck size={19} />],
   ["PaymentSucceeded", <Receipt size={19} />],
@@ -28,6 +34,37 @@ const icons = new Map([
   ["ScheduleChanged", <CalendarDays size={19} />],
   ["CourseEnrolled", <BookOpen size={19} />],
   ["MaterialPublished", <FileText size={19} />],
+  ["ClassroomMaterialAdded", <FileText size={19} />],
+  ["ClassroomMaterialPublished", <FileText size={19} />],
+  ["AssignmentPublished", <ClipboardList size={19} />],
+  ["AssignmentOverdue", <ClipboardList size={19} />],
+  ["AssignmentFilesSubmitted", <ClipboardList size={19} />],
+  ["AssignmentFeedbackPublished", <MessageSquareText size={19} />],
+  ["GradePublished", <ClipboardCheck size={19} />],
+  ["GradeUnpublished", <ClipboardCheck size={19} />],
+  ["AttendanceAbsent", <UserCheck size={19} />],
+  ["AttendanceAdjusted", <UserCheck size={19} />],
+  ["InstantMeetingStarted", <Video size={19} />],
+  ["InstantMeetingEnded", <Video size={19} />],
+  ["MeetChanged", <Video size={19} />],
+  ["ClassPostCreated", <MessageSquareText size={19} />],
+  ["ClassPostReplyCreated", <MessageSquareText size={19} />],
+  ...["ScheduleCreated", "SessionAdded", "SessionUpdated", "SessionCancelled"].map(
+    (type) => [type, <CalendarDays size={19} />] as const,
+  ),
+  ...[
+    "StudentEnrolled",
+    "StudentWithdrawn",
+    "StudentsJoined",
+    "TeacherAssigned",
+    "TeacherUnassigned",
+    "ClassTeacherChanged",
+    "ClassStarted",
+    "ClassPaused",
+    "ClassResumed",
+    "ClassCompleted",
+    "ClassUpdated",
+  ].map((type) => [type, <GraduationCap size={19} />] as const),
 ]);
 const format = new Intl.RelativeTimeFormat("vi", { numeric: "auto" });
 function relative(date: Date) {
@@ -54,6 +91,24 @@ function Content({ item, full = false }: { item: NotificationDto; full?: boolean
     </>
   );
 }
+function SpaceContent({ item }: { item: NotificationDto }) {
+  const tag = tags.get(item.type);
+  return (
+    <span className={s.copy}>
+      {tag && (
+        <em className={s.tag} data-tone={tag.tone}>
+          {tag.label}
+        </em>
+      )}
+      <strong>{item.title}</strong>
+      <span>{item.body}</span>
+      <time dateTime={item.createdAt}>
+        {!item.isRead && "● Chưa đọc · "}
+        {new Date(item.createdAt).toLocaleString("vi-VN")}
+      </time>
+    </span>
+  );
+}
 function Status({ error, retry }: { error: unknown; retry: () => void }) {
   return error ? (
     <div className={s.state} role="alert">
@@ -66,7 +121,13 @@ function Status({ error, retry }: { error: unknown; retry: () => void }) {
   );
 }
 type Props = { user: AuthUser; close?: () => void };
-function Feed({ user, close }: Props) {
+/** Types that carry a small tag in the teacher portal. */
+const tags = new Map([
+  ["GradePublished", { label: "Công bố điểm", tone: "published" }],
+  ["GradeUnpublished", { label: "Gỡ công bố điểm", tone: "unpublished" }],
+  ["AssignmentOverdue", { label: "Bài tập quá hạn", tone: "overdue" }],
+]);
+function Feed({ user, close, space = false }: Props & { space?: boolean }) {
   const [unread, setUnread] = useState(false);
   const [page, setPage] = useState(1);
   const { busy, mark } = useRead(user.id);
@@ -78,7 +139,7 @@ function Feed({ user, close }: Props) {
   function open(n: NotificationDto) {
     const go = () => {
       close?.();
-      void navigate(destination(n, user.role) ?? center + "/" + encodeURIComponent(n.id));
+      void openPath(n, user.role).then((path) => navigate(path));
     };
     if (n.isRead) go();
     else mark(n.id, go);
@@ -87,10 +148,26 @@ function Feed({ user, close }: Props) {
     <>
       <div className={s.bar}>
         <h2>Thông báo</h2>
-        <button disabled={busy || !data?.totalCount} onClick={() => mark(null, () => setPage(1))}>
-          <CheckCheck size={16} />
-          Đánh dấu tất cả đã đọc
-        </button>
+        {space ? (
+          <Menu
+            label="Tùy chọn thông báo"
+            icon={<Ellipsis size={21} />}
+            variant="ghost"
+            items={[
+              {
+                label: "Đánh dấu tất cả là đã đọc",
+                icon: <CheckCheck size={18} />,
+                disabled: busy || !data?.totalCount,
+                onSelect: () => mark(null, () => setPage(1)),
+              },
+            ]}
+          />
+        ) : (
+          <button disabled={busy || !data?.totalCount} onClick={() => mark(null, () => setPage(1))}>
+            <CheckCheck size={16} />
+            Đánh dấu tất cả đã đọc
+          </button>
+        )}
       </div>
       <div className={s.tabs}>
         {[false, true].map((value) => (
@@ -121,8 +198,19 @@ function Feed({ user, close }: Props) {
           items.map((n) => (
             <div key={n.id} className={s.row} data-unread={!n.isRead}>
               <button className={s.open} disabled={busy && !n.isRead} onClick={() => open(n)}>
-                <Content item={n} />
+                {space ? <SpaceContent item={n} /> : <Content item={n} />}
               </button>
+              {space && !n.isRead && (
+                <button
+                  className={s.mark}
+                  disabled={busy}
+                  onClick={() => mark(n.id)}
+                  title="Đánh dấu đã đọc"
+                  aria-label={`Đánh dấu đã đọc: ${n.title}`}
+                >
+                  <Check size={16} />
+                </button>
+              )}
               {!close && (
                 <div className={s.tools}>
                   {!n.isRead && (
@@ -178,8 +266,11 @@ function Detail({ user, id }: Props & { id: string }) {
   const query = useQuery({ ...detailQuery(user.id, id), enabled: validId(id) });
   const { busy, mark } = useRead(user.id);
   const n = query.data;
-  const target = n && destination(n, user.role);
+  const hasTarget = n && (isMaterialNotice(n.type) || destination(n, user.role));
   const navigate = useNavigate();
+  const openTarget = () => {
+    if (n) void openPath(n, user.role).then((path) => navigate(path));
+  };
   return (
     <>
       <div className={s.bar}>
@@ -203,12 +294,10 @@ function Detail({ user, id }: Props & { id: string }) {
                 Đánh dấu đã đọc
               </button>
             )}
-            {target && (
+            {hasTarget && (
               <button
                 disabled={busy}
-                onClick={() =>
-                  n.isRead ? void navigate(target) : mark(id, () => void navigate(target))
-                }
+                onClick={() => (n.isRead ? openTarget() : mark(id, openTarget))}
               >
                 Xem nội dung <ChevronRight size={16} />
               </button>
@@ -230,12 +319,13 @@ export function NotificationCenter() {
     </section>
   ) : null;
 }
-export function NotificationBell() {
+/** `space`: the look of the teacher portal; data, reads and navigation are the same. */
+export function NotificationBell({ space = false }: { space?: boolean }) {
   const user = useCurrentUser();
   const location = useLocation();
-  return user ? <Trigger key={user.id + location.key} user={user} /> : null;
+  return user ? <Trigger key={user.id + location.key} user={user} space={space} /> : null;
 }
-function Trigger({ user }: Props) {
+function Trigger({ user, space }: Props & { space: boolean }) {
   const { data } = useQuery(countQuery(user.id));
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -260,7 +350,7 @@ function Trigger({ user }: Props) {
   }, [open]);
   const label = badge(data?.count ?? 0);
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} className={s.root} data-space={space || undefined}>
       <button
         ref={button}
         type="button"
@@ -269,12 +359,12 @@ function Trigger({ user }: Props) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <Bell size={19} />
+        <Bell size={space ? 20 : 19} />
         {label && <span>{label}</span>}
       </button>
       {open && (
         <section className={s.popup} aria-label="Thông báo">
-          <Feed user={user} close={() => setOpen(false)} />
+          <Feed user={user} close={() => setOpen(false)} space={space} />
         </section>
       )}
     </div>

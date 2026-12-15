@@ -230,3 +230,162 @@
     flex-direction: column;
   }
 }
+
+/* Bell of the teacher portal. Only under [data-space], so every other bell keeps its look. */
+.root[data-space] .bell {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.root[data-space] .bell:is(:hover, [aria-expanded="true"]) {
+  background: var(--ui-blue-soft);
+  color: var(--ui-blue);
+}
+.root[data-space] .bell span {
+  top: -2px;
+  right: -3px;
+  min-width: 0;
+  padding: 2px 5px;
+  background: var(--coral);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+}
+.root[data-space] .popup {
+  top: calc(100% + 9px);
+  box-sizing: border-box;
+  width: min(376px, 92vw);
+  max-height: 70dvh;
+  gap: 10px;
+  padding: 16px;
+  overflow: visible;
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-soft), var(--shadow-md);
+  font: inherit;
+}
+.root[data-space] .popup :is(.bar, .tabs, .footer) {
+  padding: 0;
+}
+.root[data-space] .bar button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ui-muted);
+  font: inherit;
+}
+.root[data-space] .bar [role="menu"] button {
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.root[data-space] .bar h2 {
+  font-family: inherit;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.root[data-space] .tabs {
+  gap: 4px;
+}
+.root[data-space] .tabs button {
+  padding: 8px 15px;
+  border-radius: 999px;
+  color: inherit;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.root[data-space] .tabs button[aria-pressed="true"] {
+  background: var(--ui-blue-soft);
+  color: var(--ui-blue-strong);
+}
+.root[data-space] .list {
+  min-height: 0;
+  padding: 3px;
+}
+.root[data-space] .row {
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+}
+.root[data-space] .row:hover {
+  background: var(--ui-hover);
+  box-shadow: none;
+}
+.root[data-space] .popup .open {
+  padding: 10px 8px;
+  border-radius: 10px;
+  font-size: var(--text-base);
+}
+.root[data-space] .copy > span {
+  color: var(--ui-muted);
+  font-size: var(--text-sm);
+}
+.root[data-space] .copy time {
+  color: var(--ui-blue-strong);
+}
+.root[data-space] .popup .mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ui-blue-strong);
+}
+.root[data-space] .popup .mark:hover {
+  background: var(--ui-blue-soft);
+}
+.root[data-space] .popup .footer {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--ui-blue-soft);
+  color: var(--ui-blue-strong);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+@media (max-width: 800px) {
+  .root[data-space] .popup {
+    position: absolute;
+    left: auto;
+    right: 0;
+  }
+}
+@media (max-width: 600px) {
+  .root[data-space] .popup {
+    position: fixed;
+    top: 64px;
+    right: 10px;
+    width: calc(100vw - 20px);
+  }
+}
+.tag {
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ui-blue-soft);
+  color: var(--ui-blue-strong);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.tag[data-tone="published"] {
+  background: var(--ui-green-soft);
+  color: var(--ui-green);
+}
+.tag[data-tone="unpublished"] {
+  background: var(--ui-pearl);
+  color: var(--ui-pearl-text);
+}
+.tag[data-tone="overdue"] {
+  background: var(--ui-rose-soft);
+  color: var(--ui-rose);
+}

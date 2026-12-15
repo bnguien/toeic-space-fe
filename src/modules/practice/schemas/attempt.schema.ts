@@ -100,6 +100,8 @@ const emptyReveal = { questions: [], passages: [] };
 
 export const attemptSchema = z.object({
   id: z.string().uuid(),
+  /** Set when a class assignment launched the attempt; retakes must start from that assignment. */
+  assignmentId: nullable(z.string().uuid()),
   mode: attemptModeSchema,
   status: attemptStatusSchema,
   title: z.string().catch(""),

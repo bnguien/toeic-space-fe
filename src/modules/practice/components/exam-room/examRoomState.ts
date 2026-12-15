@@ -178,13 +178,18 @@ export function remainingAtResponse(
   return Math.max(0, Math.round((end - now) / 1000));
 }
 
-/** Where "Về Luyện đề" / exit goes: the page that opened the room, else the exam space. */
+/** Label of the link to `to`: assigned work returns to its class. */
+export const backLabel = (to: string) =>
+  to.startsWith("/my-classes/") ? "Về bài tập của lớp" : "Về Luyện đề";
+
+/** Where exit goes: the page that opened the room (practice or class), else the exam space. */
 export function backTarget(state: unknown): string {
   const from = (state as { from?: unknown } | null)?.from;
   return typeof from === "string" &&
-    from.startsWith("/practice") &&
-    !from.startsWith("/practice/tests/") &&
-    !from.startsWith("/practice/attempts/")
+    (from.startsWith("/my-classes/") ||
+      (from.startsWith("/practice") &&
+        !from.startsWith("/practice/tests/") &&
+        !from.startsWith("/practice/attempts/")))
     ? from
     : "/practice/exam";
 }

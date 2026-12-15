@@ -289,7 +289,7 @@ test("a Student can open the corresponding class details from a Calendar session
     await flush();
     assert.ok(globalThis.document.body.textContent.includes("TOEIC 4 kỹ năng"));
     assert.ok(globalThis.document.body.textContent.includes("TOEIC-4"));
-    assert.ok(globalThis.document.body.textContent.includes("← Quay lại danh sách"));
+    assert.ok(globalThis.document.body.textContent.includes("Lớp học của tôi"));
     act(() => root.unmount());
   } finally {
     await server.close();

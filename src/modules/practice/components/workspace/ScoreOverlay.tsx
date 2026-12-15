@@ -36,9 +36,9 @@ export interface ScoreOverlayProps {
   /** "Xem lại bài thi": the read-only review. */
   onReview: () => void;
   /** "Luyện lại câu sai" (hidden when nothing is wrong or skipped). */
-  onRetakeWrong: () => void;
-  /** "Làm lại đề" (asks first). */
-  onRetakeAll: () => void;
+  onRetakeWrong?: () => void;
+  /** "Làm lại đề" (asks first). Both retakes are left out for assigned work. */
+  onRetakeAll?: () => void;
   retaking: boolean;
   resultHref: string;
   onExit: () => void;
@@ -87,7 +87,7 @@ export function ScoreOverlay({
           <Button variant="primary" icon={<Eye size={15} aria-hidden="true" />} onClick={onReview}>
             Xem lại bài thi
           </Button>
-          {needsRetake && (
+          {needsRetake && onRetakeWrong && (
             <Button
               variant="outline"
               className={styles.retakeWrong}
@@ -98,15 +98,17 @@ export function ScoreOverlay({
               Luyện lại câu sai
             </Button>
           )}
-          <Button
-            variant="outline"
-            icon={<RotateCcw size={15} aria-hidden="true" />}
-            onClick={onRetakeAll}
-            disabled={retaking}
-            title="Bắt đầu một lượt mới của đề này"
-          >
-            Làm lại đề
-          </Button>
+          {onRetakeAll && (
+            <Button
+              variant="outline"
+              icon={<RotateCcw size={15} aria-hidden="true" />}
+              onClick={onRetakeAll}
+              disabled={retaking}
+              title="Bắt đầu một lượt mới của đề này"
+            >
+              Làm lại đề
+            </Button>
+          )}
           <Link to={resultHref} className={styles.link}>
             <FileBarChart size={15} aria-hidden="true" />
             Xem trang kết quả

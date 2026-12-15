@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button, Modal, sessionsApi, classErrorMessage, type SessionView } from "@/modules/admin";
+import { ClassroomMaterials } from "@/modules/classroom";
 import { SessionAttendance } from "./SessionAttendance";
 import { SessionMeetSection } from "./calendar/SessionMeetSection";
 import styles from "./TeacherClassSessions.module.css";
@@ -43,8 +44,10 @@ export function TeacherSessionDetail({
   teacherName,
   onClose,
   panel = false,
+  inline = false,
   canManage = false,
   now,
+  canManageMaterials = false,
   onEdit,
   onCancel,
   onComplete,
@@ -52,14 +55,18 @@ export function TeacherSessionDetail({
   sessionId: string;
   teacherId?: string | null;
   teacherName?: string | null;
-  onClose: () => void;
+  onClose?: () => void;
   panel?: boolean;
+  /** The full detail with attendance, in the page instead of a dialog. */
+  inline?: boolean;
   canManage?: boolean;
   now?: number;
+  canManageMaterials?: boolean;
   onEdit?: (session: SessionView) => void;
   onCancel?: (session: SessionView) => void;
   onComplete?: (session: SessionView) => void;
 }) {
+  const close = () => onClose?.();
   const [attendanceOpen, setAttendanceOpen] = useState(false);
   const detail = useQuery({
     queryKey: ["teacher", "session", sessionId],
@@ -67,6 +74,7 @@ export function TeacherSessionDetail({
     retry: false,
   });
 
+  if (inline && detail.isPending) return <p role="status">Đang tải buổi học…</p>;
   if (detail.isPending) {
     return panel ? (
       <aside className={styles.detailPanel}>
@@ -84,7 +92,7 @@ export function TeacherSessionDetail({
         <p role="status">Đang tải buổi học…</p>
       </aside>
     ) : (
-      <Modal open title="Chi tiết buổi học" wide onClose={onClose}>
+      <Modal open title="Chi tiết buổi học" wide onClose={close}>
         <p role="status">Đang tải buổi học…</p>
       </Modal>
     );
@@ -97,6 +105,7 @@ export function TeacherSessionDetail({
         <button onClick={() => void detail.refetch()}>Thử lại</button>
       </p>
     );
+    if (inline) return content;
     return panel ? (
       <aside className={styles.detailPanel}>
         <div className={styles.panelHeader}>
@@ -113,7 +122,7 @@ export function TeacherSessionDetail({
         {content}
       </aside>
     ) : (
-      <Modal open title="Chi tiết buổi học" wide onClose={onClose}>
+      <Modal open title="Chi tiết buổi học" wide onClose={close}>
         {content}
       </Modal>
     );
@@ -123,6 +132,15 @@ export function TeacherSessionDetail({
   const status = statusLabel(session.status);
   const canAct = session.status === "Scheduled" && session.teacherId === teacherId;
   const canComplete = canAct && now !== undefined && Date.parse(session.endAt) <= now;
+
+  const materials = (
+    <ClassroomMaterials
+      classId={session.classId}
+      session={session}
+      canManage={canManageMaterials && session.teacherId === teacherId}
+      space
+    />
+  );
 
   const panelBody = (
     <>
@@ -192,6 +210,7 @@ export function TeacherSessionDetail({
         <p className={styles.panelReason}>Lý do hủy: {session.cancellationReason}</p>
       )}
       {session.mode === "Online" && <SessionMeetSection session={session} role="teacher" heading />}
+      {materials}
       <div className={styles.panelActions}>
         {canAct && canManage && (
           <Button variant="primary" icon={<Pencil size={15} />} onClick={() => onEdit?.(session)}>
@@ -291,9 +310,17 @@ export function TeacherSessionDetail({
         </div>
       )}
       {session.mode === "Online" && <SessionMeetSection session={session} role="teacher" heading />}
+      {materials}
       <SessionAttendance sessionId={sessionId} cancelled={session.status === "Cancelled"} />
     </>
   );
+
+  if (inline)
+    return (
+      <section className={styles.inlineDetail} aria-label={session.title}>
+        {modalBody}
+      </section>
+    );
 
   if (panel) {
     return (
@@ -332,8 +359,8 @@ export function TeacherSessionDetail({
       open
       title="Chi tiết buổi học"
       wide
-      onClose={onClose}
-      footer={<Button onClick={onClose}>Đóng</Button>}
+      onClose={close}
+      footer={<Button onClick={close}>Đóng</Button>}
     >
       {modalBody}
     </Modal>

@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
-import { badge, destination } from "../src/modules/notifications/model.ts";
+import { affectedQueries, badge, destination } from "../src/modules/notifications/model.ts";
 
 test("notification destinations are role scoped and cannot leave the app", () => {
   const item = { relatedEntityId: "123" };
@@ -42,6 +42,48 @@ test("notification destinations are role scoped and cannot leave the app", () =>
   );
   assert.equal(destination({ ...item, type: "ClassEnrolled" }, "Admin"), "/admin/classes/list/123");
   assert.deepEqual([0, 1, 99, 100].map(badge), ["", "1", "99", "99+"]);
+});
+
+test("class notices open the matching section for each role, or a safe list", () => {
+  const go = (type, role, relatedEntityId = "x1", navigationPath = null) =>
+    destination({ type, relatedEntityId, navigationPath }, role);
+  assert.equal(
+    go("AssignmentFilesSubmitted", "Teacher"),
+    "/teacher/classes?class=x1&view=assignments",
+  );
+  assert.equal(go("AssignmentPublished", "Admin"), "/admin/classes/list/x1?tab=assignments");
+  assert.equal(go("GradePublished", "User"), "/my-classes/x1?tab=results");
+  // The teacher's gradebook is a page of its own.
+  assert.equal(go("GradePublished", "Teacher"), "/teacher/classes/x1/gradebook");
+  assert.equal(go("AssignmentOverdue", "Teacher"), "/teacher/classes/x1/gradebook");
+  assert.equal(go("SessionUpdated", "User"), "/my-classes/sessions/x1");
+  assert.equal(go("SessionUpdated", "Teacher"), "/teacher/schedule?session=x1");
+  assert.equal(go("AttendanceAbsent", "User"), "/my-classes?tab=attendance");
+  // A withdrawn student and a removed teacher can no longer open the class.
+  assert.equal(go("StudentWithdrawn", "User"), "/my-classes");
+  assert.equal(go("TeacherUnassigned", "Teacher"), "/teacher/classes");
+  // relatedEntityId is a post here, never a class.
+  assert.equal(go("ClassPostCreated", "User"), "/my-classes");
+  assert.equal(go("ClassPaused", "User", "../evil"), "/my-classes");
+  const meeting = "/my-classes/c1?tab=learn&meetingId=m1";
+  assert.equal(go("InstantMeetingStarted", "User", "m1", meeting), meeting);
+  for (const path of [
+    "https://evil.example/my-classes/c1?tab=learn",
+    "//evil.example/my-classes/c1?tab=learn",
+    "/my-classes/c1?next=https://evil.example",
+    "/my-classes/c1?tab=learn%2f..",
+    "/teacher/classes?class=c1&view=room",
+    "/my-classes/../admin?tab=posts",
+  ])
+    assert.equal(go("InstantMeetingStarted", "User", "m1", path), "/my-classes");
+});
+
+test("a notice refreshes only the data it can change", () => {
+  assert.deepEqual(affectedQueries("PaymentSucceeded"), []);
+  assert.deepEqual(affectedQueries("InstantMeetingStarted"), [["instant-meeting"]]);
+  assert.ok(affectedQueries("GradePublished").some((key) => key.join() === "student,results"));
+  for (const type of ["SessionUpdated", "ClassPaused", "StudentEnrolled", "AttendanceAdjusted"])
+    assert.ok(affectedQueries(type).some((key) => key.join() === "teacher,space"));
 });
 
 test("shared bell and center synchronize REST, hub events and reads under StrictMode", async () => {
@@ -141,6 +183,10 @@ test("shared bell and center synchronize REST, hub events and reads under Strict
   globalThis.notificationMocks = { store, state, httpClient, Builder, toasts };
   const server = await createServer({
     configFile: false,
+    // Only the plain helper is real; every other "@/" module here is mocked below.
+    resolve: {
+      alias: { "@/shared/utils": new URL("../src/shared/utils", import.meta.url).pathname },
+    },
     envDir: false,
     ssr: { noExternal: ["@microsoft/signalr"] },
     esbuild: { jsx: "automatic" },

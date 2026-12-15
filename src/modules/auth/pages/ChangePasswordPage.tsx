@@ -16,7 +16,9 @@ import { getPasswordErrorMessage } from "../utils/password-errors";
 import { maskEmail } from "../utils/auth-helpers";
 import { clearSessionAfterPasswordChange } from "../utils/session";
 
-export function ChangePasswordPage() {
+/** `embedded`: inside a portal shell, which already provides the page frame. */
+export function ChangePasswordPage({ embedded = false }: { embedded?: boolean }) {
+  const Screen = embedded ? "div" : "main";
   const navigate = useNavigate();
   const user = useCurrentUser();
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +92,7 @@ export function ChangePasswordPage() {
   });
 
   return (
-    <main className={styles.screen}>
+    <Screen className={embedded ? styles.portalScreen : styles.screen}>
       <section className={styles.card} aria-labelledby="change-title">
         <header className={styles.header}>
           <img className={styles.mascot} src={helloMascot} alt="" width="112" height="112" />
@@ -203,12 +205,12 @@ export function ChangePasswordPage() {
             Quên mật khẩu hiện tại?
           </Link>
           <p>
-            <Link to="/" className={styles.footerLink}>
+            <Link to={embedded ? "/teacher" : "/"} className={styles.footerLink}>
               Về trang chủ
             </Link>
           </p>
         </footer>
       </section>
-    </main>
+    </Screen>
   );
 }

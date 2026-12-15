@@ -1,0 +1,65 @@
+.panel {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.head h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.05rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+
+.body {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.body strong {
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.body small {
+  color: var(--ui-muted);
+  font-size: 0.78rem;
+}
+
+.state {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+  color: var(--ui-muted);
+  font-size: 0.85rem;
+}
