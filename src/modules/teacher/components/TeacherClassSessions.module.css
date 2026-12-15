@@ -33,116 +33,6 @@
   color: #a45868;
   font-size: 0.82rem;
 }
-.tabToolbar,
-.studentTabToolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-}
-.studentTabToolbar {
-  justify-content: flex-end;
-  margin-bottom: -0.25rem;
-}
-.tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border: 1px solid #dce6ef;
-  border-radius: 10px;
-  background: #fff;
-}
-.tabs button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 36px;
-  padding: 0 0.8rem;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #718296;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.tabs button[data-active] {
-  background: var(--theme-panel, #34508f);
-  color: #fff;
-}
-.tabs button:focus-visible {
-  outline: 2px solid var(--theme-mid, #7593d3);
-  outline-offset: 2px;
-}
-.studentPanel {
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid #e0e8f1;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 2px 2px 0 #eaf0f6;
-}
-.studentHeading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.studentHeading h3 {
-  margin: 0;
-  color: #3a4a63;
-  font-size: 0.95rem;
-}
-.studentHeading span {
-  color: #7f8fa0;
-  font-size: 0.75rem;
-}
-.studentState {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-  color: #718296;
-  font-size: 0.82rem;
-}
-.studentTableWrap {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid #e5ebf1;
-  border-radius: 9px;
-}
-.studentTable {
-  width: 100%;
-  min-width: 520px;
-  border-collapse: collapse;
-  color: #53677a;
-  font-size: 0.8rem;
-  text-align: left;
-}
-.studentTable th,
-.studentTable td {
-  padding: 0.75rem 0.8rem;
-  border-bottom: 1px solid #edf1f5;
-}
-.studentTable th {
-  background: #f8fafc;
-  color: #62758a;
-  font-weight: 800;
-}
-.studentTable tr:last-child td {
-  border-bottom: 0;
-}
-.studentTable td:first-child {
-  color: #3a4a63;
-  font-weight: 700;
-}
 .detailPanel {
   display: grid;
   gap: 0.9rem;
@@ -150,24 +40,6 @@
   border: 1px solid #e1e9ef;
   border-radius: 16px;
   background: #fff;
-}
-@media (max-width: 640px) {
-  .tabToolbar {
-    align-items: flex-start;
-    flex-direction: column-reverse;
-  }
-  .tabToolbar > button {
-    width: 100%;
-  }
-  .tabs {
-    width: 100%;
-  }
-  .tabs button {
-    flex: 1;
-  }
-  .studentPanel {
-    padding: 0.75rem;
-  }
 }
 .panelHeader {
   display: flex;
@@ -322,4 +194,41 @@
   .facts {
     grid-template-columns: 1fr;
   }
+}
+
+/* Session detail as a tab of the class (teacher workspace). */
+.inlineDetail {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  background: var(--ui-surface);
+}
+.inlineDetail > :is(h3, p, dl, .dialogActions) {
+  margin: 0;
+}
+.inlineDetail .facts {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.sessionTab {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.sessionPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.sessionPicker h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.05rem;
+}
+.sessionPicker > :last-child {
+  width: min(100%, 26rem);
 }

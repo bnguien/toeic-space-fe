@@ -1,0 +1,91 @@
+.wrap {
+  display: grid;
+  gap: 11px;
+  color: var(--ui-text);
+}
+.error,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.error {
+  background: var(--ui-rose-soft);
+  color: var(--ui-rose-strong);
+}
+.notice {
+  background: var(--ui-green-soft);
+  color: var(--ui-green);
+}
+.label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.label svg {
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+.label textarea {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.label textarea:focus {
+  border-color: var(--ui-blue);
+  outline: 2px solid var(--ui-blue-soft);
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ui-muted);
+  font-size: 11.5px;
+}
+.hint {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--ui-hover);
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.muted {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+.read {
+  display: grid;
+  gap: 5px;
+  padding: 12px 13px;
+  border-left: 3px solid var(--ui-blue);
+  border-radius: 0 9px 9px 0;
+  background: var(--ui-blue-soft);
+}
+.read p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.read small {
+  color: var(--ui-muted);
+  font-size: 11.5px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

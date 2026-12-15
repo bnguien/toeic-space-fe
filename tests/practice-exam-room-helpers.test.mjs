@@ -6,6 +6,7 @@ import { buildAttemptGroups } from "../src/modules/practice/utils/attemptGroups.
 import { buildExamSteps, stepKey } from "../src/modules/practice/utils/examSteps.ts";
 import {
   activatesOnEnter,
+  backLabel,
   backTarget,
   clearPosition,
   derivedStep,
@@ -196,6 +197,10 @@ test("exam room: keys, timers and back target", () => {
   assert.equal(backTarget(null), "/practice/exam");
   assert.equal(backTarget({ from: "/practice/exam?series=ETS" }), "/practice/exam?series=ETS");
   assert.equal(backTarget({ from: "/practice/tests/x/exam" }), "/practice/exam");
+  // Assigned work returns to its class assignment; other origins are not trusted.
+  assert.equal(backTarget({ from: "/my-classes/c/assignments/a" }), "/my-classes/c/assignments/a");
+  assert.equal(backLabel("/my-classes/c/assignments/a"), "Về bài tập của lớp");
+  assert.equal(backTarget({ from: "//evil.example" }), "/practice/exam");
   assert.equal(backTarget({ from: "https://evil.example" }), "/practice/exam");
 });
 

@@ -11,27 +11,53 @@ import type {
 
 const base = (classId: string) => `/classroom/api/v1/classes/${classId}/schedules`;
 
+const weekdays = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+type ScheduleResponse = Omit<ClassSchedule, "daysOfWeek"> & {
+  daysOfWeek: (number | (typeof weekdays)[number])[];
+};
+
+function normalizeSchedule(schedule: ScheduleResponse): ClassSchedule {
+  return {
+    ...schedule,
+    daysOfWeek: schedule.daysOfWeek.map((day) =>
+      typeof day === "number" ? day : weekdays.indexOf(day),
+    ),
+  };
+}
+
 export const schedulesApi = {
   list: async (classId: string, signal?: AbortSignal) =>
-    (await httpClient.get<ClassSchedule[]>(base(classId), { signal })).data,
+    (await httpClient.get<ScheduleResponse[]>(base(classId), { signal })).data.map(
+      normalizeSchedule,
+    ),
 
   get: async (classId: string, id: string, signal?: AbortSignal) =>
-    (await httpClient.get<ClassSchedule>(`${base(classId)}/${id}`, { signal })).data,
+    normalizeSchedule(
+      (await httpClient.get<ScheduleResponse>(`${base(classId)}/${id}`, { signal })).data,
+    ),
 
   create: async (classId: string, input: ScheduleInput) =>
-    (await httpClient.post<ClassSchedule>(base(classId), input)).data,
+    normalizeSchedule((await httpClient.post<ScheduleResponse>(base(classId), input)).data),
 
   previewCreate: async (classId: string, input: ScheduleInput) =>
     (await httpClient.post<StudentConflictPreview>(`${base(classId)}/conflicts/preview`, input))
       .data,
 
-  update: async (classId: string, id: string, input: ScheduleInput, expectedVersion: number) =>
-    (
-      await httpClient.put<{
-        schedule: ClassSchedule;
-        sessions: SessionOperationResult;
-      }>(`${base(classId)}/${id}`, { input, expectedVersion })
-    ).data,
+  update: async (classId: string, id: string, input: ScheduleInput, expectedVersion: number) => {
+    const { data } = await httpClient.put<{
+      schedule: ScheduleResponse;
+      sessions: SessionOperationResult;
+    }>(`${base(classId)}/${id}`, { input, expectedVersion });
+    return { ...data, schedule: normalizeSchedule(data.schedule) };
+  },
 
   previewUpdate: async (
     classId: string,

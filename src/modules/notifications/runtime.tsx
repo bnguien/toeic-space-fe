@@ -1,28 +1,28 @@
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { refreshSession, useAuthStore } from "@/modules/auth";
 import { httpClient } from "@/services/http";
 import { toast, useToastStore } from "@/shared/components/ui";
+import { expiresSoon } from "@/shared/utils/jwt";
 import { countKey, countQuery, current, scope } from "./data";
-import type { NotificationDto, UnreadCountDto } from "./model";
+import { openPath } from "./materialDestination";
+import { affectedQueries, type NotificationDto, type UnreadCountDto } from "./model";
 
 const seen = new Set<string>();
 let stopping = Promise.resolve();
-function expiresSoon(token: string) {
-  try {
-    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(atob(payload)).exp * 1000 < Date.now() + 30000;
-  } catch {
-    return false;
-  }
-}
 export function NotificationRuntime() {
   const uid = useAuthStore((s) => s.user?.id);
   return uid ? <Session key={uid} uid={uid} /> : null;
 }
 function Session({ uid }: { uid: string }) {
   const client = useQueryClient();
+  const navigate = useNavigate();
+  const go = useRef(navigate);
+  useEffect(() => {
+    go.current = navigate;
+  }, [navigate]);
   useQuery({ ...countQuery(uid), refetchInterval: 60000 });
   useEffect(() => {
     let disposed = false;
@@ -68,7 +68,11 @@ function Session({ uid }: { uid: string }) {
       if (seen.has(key)) return;
       seen.add(key);
       scheduleSync(false);
-      toast.info(n.title);
+      for (const queryKey of affectedQueries(n.type)) void client.invalidateQueries({ queryKey });
+      toast.info(n.title, undefined, () => {
+        const role = useAuthStore.getState().user?.role;
+        if (live() && role) void openPath(n, role).then((path) => go.current(path));
+      });
       const items = useToastStore.getState().items;
       for (const id of toastIds) if (!items.some((item) => item.id === id)) toastIds.delete(id);
       const latest = items.at(-1);

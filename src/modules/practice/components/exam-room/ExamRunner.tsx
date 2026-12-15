@@ -199,7 +199,10 @@ export function ExamRunner({ attempt, title, backTo, volume, onVolume }: ExamRun
       const result = await session.submit({ force: auto || force });
       clearPosition(attempt.id);
       exitFullscreen();
-      navigate(`/practice/attempts/${result.attemptId}/result`, { replace: true });
+      navigate(`/practice/attempts/${result.attemptId}/result`, {
+        replace: true,
+        state: { from: backTo },
+      });
     } catch (error) {
       submitting.current = false;
       setSubmitError(error);

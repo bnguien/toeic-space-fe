@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => {
           target,
           changeOrigin: true,
           xfwd: true,
+          ws: true,
         },
         "/content": {
           target,

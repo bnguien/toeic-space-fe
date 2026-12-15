@@ -139,16 +139,8 @@
 .statusFilter {
   width: min(220px, 100%);
 }
-.results,
-.detail {
-  min-width: 0;
-  border: 1px solid #e1e8ef;
-  border-radius: 10px;
-  background: #fff;
-}
 .results {
-  border: 0;
-  background: transparent;
+  min-width: 0;
 }
 .count {
   margin-bottom: 0.85rem;
@@ -222,13 +214,6 @@
   align-items: center;
   justify-content: flex-end;
 }
-.code {
-  color: #526e82;
-  font:
-    700 0.72rem ui-monospace,
-    SFMono-Regular,
-    monospace;
-}
 .badge {
   display: inline-block;
   max-width: 100%;
@@ -243,6 +228,10 @@
 .badge[data-status="Active"] {
   color: #287151;
   background: #e7f7ee;
+}
+.badge[data-status="Paused"] {
+  color: #8a6411;
+  background: #fdf3dc;
 }
 .badge[data-status="Completed"] {
   color: #6f5794;
@@ -300,46 +289,6 @@
   background: transparent;
   font-weight: 700;
 }
-.detail {
-  padding: clamp(1.25rem, 3vw, 2rem);
-}
-.detailHeading h2 {
-  margin: 0.55rem 0;
-  color: #3a4a63;
-  font-size: clamp(1.35rem, 2vw, 1.75rem);
-  overflow-wrap: anywhere;
-}
-.description {
-  margin: 1.5rem 0;
-  color: #607088;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-.facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid #e9eef1;
-}
-.facts dt {
-  color: #738196;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.facts dd {
-  margin-top: 0.5rem;
-  color: #3a4a63;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-.readOnly {
-  margin-top: 1.5rem;
-  padding: 0.85rem;
-  background: #f1f6f9;
-  color: #607088;
-  font-size: 0.83rem;
-}
 .page a:focus-visible,
 .page button:focus-visible {
   outline: 2px solid #37548f;
@@ -355,8 +304,5 @@
   }
   .statusFilter {
     width: 100%;
-  }
-  .facts {
-    grid-template-columns: 1fr;
   }
 }

@@ -4,14 +4,18 @@ import { ChevronLeft, ChevronRight, GraduationCap, Search } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import teamMascot from "@/assets/mascot/oy2-teamwork.png";
-import { AdminPage, ButtonLink, ListHero } from "@/modules/admin";
+import { AdminPage, ListHero } from "@/modules/admin";
 import { Footer } from "@/modules/landing";
 import { Select } from "@/shared/components/Select";
 import { ClassScheduleCalendar } from "@/modules/teacher";
 import { useStudentClassDetail, useStudentClasses } from "../hooks/useStudentClasses";
+import { useStudentClassOverview } from "../hooks/useStudentClassOverview";
+import { useStudentPortalOverview } from "../hooks/useStudentWorkspace";
 import type { StudentClass, StudentClassStatus } from "../types/student-class.types";
-import { StudentClassSessions } from "../components/StudentClassSessions";
+import { StudentClassHero } from "../components/StudentClassHero";
+import { StudentClassWorkspace } from "../components/StudentClassWorkspace";
 import { StudentAttendanceHistory } from "../components/StudentAttendanceHistory";
+import detailStyles from "../components/StudentClassDetail.module.css";
 import styles from "./StudentClassesPage.module.css";
 
 const PAGE_SIZE = 20;
@@ -24,6 +28,7 @@ const studentTabs: { id: StudentTab; label: string }[] = [
 const labels: Record<StudentClassStatus, string> = {
   Draft: "Bản nháp",
   Active: "Đang hoạt động",
+  Paused: "Tạm ngưng",
   Completed: "Đã hoàn thành",
   Archived: "Đã lưu trữ",
 };
@@ -32,6 +37,25 @@ const statusOptions = [
   ...Object.entries(labels).map(([value, label]) => ({ value, label })),
 ];
 
+/** List state worth keeping on the way back; a class's own sections stay in the class. */
+function listSearch(params: URLSearchParams) {
+  const next = new URLSearchParams();
+  for (const key of ["search", "status", "page"]) {
+    const value = params.get(key);
+    if (value) next.set(key, value);
+  }
+  const tab = params.get("tab");
+  next.set("tab", studentTabs.some((item) => item.id === tab) ? tab! : "classes");
+  return `?${next}`;
+}
+
+const sessionTime = new Intl.DateTimeFormat("vi-VN", {
+  weekday: "short",
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 const dateText = (date: string | null) =>
   date ? new Intl.DateTimeFormat("vi-VN").format(new Date(`${date}T00:00:00`)) : "Chưa thiết lập";
 const teacherText = (item: StudentClass) =>
@@ -50,10 +74,62 @@ function errorMessage(error: unknown, detail = false) {
 }
 
 export function StudentClassesPage() {
-  const { id } = useParams();
-  const location = useLocation();
-  const [params, setParams] = useSearchParams();
+  const { id, assignmentId } = useParams();
+  return id ? <ClassDetail key={id} id={id} assignmentId={assignmentId} /> : <ClassesHome />;
+}
+
+/** One enrolled class: banner, sections and side column. */
+function ClassDetail({ id, assignmentId }: { id: string; assignmentId?: string }) {
+  const [params] = useSearchParams();
   const detail = useStudentClassDetail(id);
+  const overview = useStudentClassOverview(id);
+  const classroom = detail.data?.class;
+  const notice =
+    classroom?.status === "Paused"
+      ? "Lớp đang tạm ngưng. Bạn vẫn xem được nội dung, bài tập sẽ mở lại khi lớp tiếp tục."
+      : classroom?.status === "Archived" || classroom?.status === "Completed"
+        ? `Lớp đã ${classroom.status === "Archived" ? "lưu trữ" : "hoàn thành"}. Thông tin chỉ có thể xem.`
+        : null;
+  return (
+    <>
+      <main className={detailStyles.page}>
+        <StudentClassHero
+          classroom={classroom}
+          teacher={classroom && teacherText(classroom)}
+          backTo={`/my-classes${listSearch(params)}`}
+          overview={overview}
+        />
+        {classroom ? (
+          <StudentClassWorkspace
+            classroom={classroom}
+            overview={overview}
+            assignmentId={assignmentId}
+            notice={notice && <p className={detailStyles.notice}>{notice}</p>}
+          />
+        ) : (
+          <div className={detailStyles.frame}>
+            {detail.isError ? (
+              <div className={detailStyles.notice} role="alert">
+                <p>{errorMessage(detail.error, true)}</p>
+                <button type="button" onClick={() => void detail.refetch()}>
+                  Thử lại
+                </button>
+              </div>
+            ) : (
+              <p className={detailStyles.notice} role="status">
+                Đang tải chi tiết lớp...
+              </p>
+            )}
+          </div>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function ClassesHome() {
+  const [params, setParams] = useSearchParams();
   const requestedTab = params.get("tab");
   const activeTab: StudentTab = studentTabs.some((tab) => tab.id === requestedTab)
     ? (requestedTab as StudentTab)
@@ -70,134 +146,52 @@ export function StudentClassesPage() {
         <nav className={styles.breadcrumb} aria-label="Đường dẫn trang">
           <Link to="/">Trang chủ</Link>
           <ChevronRight size={15} />
-          {id ? (
-            <>
-              <Link to={`/my-classes${location.search}`}>Lớp học của tôi</Link>
-              <ChevronRight size={15} />
-              <span>Chi tiết lớp</span>
-            </>
-          ) : (
-            <span>Lớp học của tôi</span>
-          )}
+          <span>Lớp học của tôi</span>
         </nav>
-        {id ? (
-          <AdminPage
-            theme="blue"
-            hero={
-              <ListHero
-                eyebrow="Lớp học của tôi"
-                title={detail.data?.class.name ?? "Chi tiết lớp học"}
-                highlight={detail.data?.class.code}
-                description={
-                  detail.data?.class.description || "Theo dõi thông tin và lịch học của lớp."
-                }
-                mascot={teamMascot}
-                actions={
-                  <ButtonLink to={`/my-classes${location.search}`} variant="default">
-                    ← Quay lại danh sách
-                  </ButtonLink>
-                }
-              />
-            }
+        <AdminPage
+          theme="blue"
+          hero={
+            <ListHero
+              eyebrow="Không gian học tập"
+              icon={<GraduationCap size={14} />}
+              title="Lớp học"
+              highlight="của tôi"
+              description="Quản lý lớp học, lịch học và điểm danh."
+              mascot={teamMascot}
+            />
+          }
+        >
+          <div className={styles.tabs} role="tablist" aria-label="Nội dung lớp học">
+            {studentTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`student-tab-${tab.id}`}
+                aria-controls="student-tab-panel"
+                aria-selected={activeTab === tab.id}
+                data-active={activeTab === tab.id || undefined}
+                onClick={() => setTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <div
+            className={styles.tabPanel}
+            role="tabpanel"
+            id="student-tab-panel"
+            aria-labelledby={`student-tab-${activeTab}`}
           >
-            {detail.isPending ? (
-              <p className={styles.notice} role="status">
-                Đang tải chi tiết lớp...
-              </p>
-            ) : detail.isError ? (
-              <div className={styles.notice} role="alert">
-                <p>{errorMessage(detail.error, true)}</p>
-                <button onClick={() => void detail.refetch()}>Thử lại</button>
-              </div>
+            {activeTab === "calendar" ? (
+              <StudentCalendarSection />
+            ) : activeTab === "classes" ? (
+              <StudentClassesListTab />
             ) : (
-              <>
-                <article className={styles.detail}>
-                  <div className={styles.detailHeading}>
-                    <span className={styles.code}>{detail.data.class.code}</span>
-                    <h2>{detail.data.class.name}</h2>
-                    <span className={styles.badge} data-status={detail.data.class.status}>
-                      {labels[detail.data.class.status]}
-                    </span>
-                  </div>
-                  <p className={styles.description}>
-                    {detail.data.class.description || "Lớp học chưa có mô tả."}
-                  </p>
-                  <dl className={styles.facts}>
-                    <div>
-                      <dt>Giáo viên phụ trách</dt>
-                      <dd>{teacherText(detail.data.class)}</dd>
-                    </div>
-                    <div>
-                      <dt>Ngày bắt đầu</dt>
-                      <dd>{dateText(detail.data.class.startDate)}</dd>
-                    </div>
-                    <div>
-                      <dt>Ngày kết thúc</dt>
-                      <dd>{dateText(detail.data.class.endDate)}</dd>
-                    </div>
-                  </dl>
-                  {(detail.data.class.status === "Archived" ||
-                    detail.data.class.status === "Completed") && (
-                    <p className={styles.readOnly}>
-                      Lớp đã {detail.data.class.status === "Archived" ? "lưu trữ" : "hoàn thành"}.
-                      Thông tin chỉ có thể xem.
-                    </p>
-                  )}
-                </article>
-                <StudentClassSessions
-                  classId={detail.data.class.id}
-                  teacherId={detail.data.class.teacherId}
-                  teacherName={detail.data.class.teacherName}
-                />
-              </>
+              <StudentAttendanceHistory />
             )}
-          </AdminPage>
-        ) : (
-          <AdminPage
-            theme="blue"
-            hero={
-              <ListHero
-                eyebrow="Không gian học tập"
-                icon={<GraduationCap size={14} />}
-                title="Lớp học"
-                highlight="của tôi"
-                description="Quản lý lớp học, lịch học và điểm danh."
-                mascot={teamMascot}
-              />
-            }
-          >
-            <div className={styles.tabs} role="tablist" aria-label="Nội dung lớp học">
-              {studentTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  id={`student-tab-${tab.id}`}
-                  aria-controls="student-tab-panel"
-                  aria-selected={activeTab === tab.id}
-                  data-active={activeTab === tab.id || undefined}
-                  onClick={() => setTab(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-            <div
-              className={styles.tabPanel}
-              role="tabpanel"
-              id="student-tab-panel"
-              aria-labelledby={`student-tab-${activeTab}`}
-            >
-              {activeTab === "calendar" ? (
-                <StudentCalendarSection />
-              ) : activeTab === "classes" ? (
-                <StudentClassesListTab />
-              ) : (
-                <StudentAttendanceHistory />
-              )}
-            </div>
-          </AdminPage>
-        )}
+          </div>
+        </AdminPage>
       </main>
       <Footer />
     </>
@@ -218,6 +212,14 @@ function StudentClassesListTab() {
     page,
     pageSize: PAGE_SIZE,
   });
+
+  const overview = useStudentPortalOverview();
+  const nextSession = (classId: string) => {
+    const session = overview.data?.upcomingSessions
+      .filter((item) => item.classId === classId && item.status === "Scheduled")
+      .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0];
+    return session ? sessionTime.format(new Date(session.startAt)) : "Chưa có trong 14 ngày tới";
+  };
 
   const setFilter = (key: "search" | "status", value: string) => {
     const next = new URLSearchParams(params);
@@ -307,6 +309,12 @@ function StudentClassesListTab() {
                     {dateText(item.startDate)} – {dateText(item.endDate)}
                   </span>
                 </div>
+                {overview.data && (
+                  <div className={styles.classCardRow}>
+                    <span className={styles.classCardLabel}>Buổi tới</span>
+                    <span className={styles.classCardValue}>{nextSession(item.id)}</span>
+                  </div>
+                )}
                 <div className={`${styles.classCardRow} ${styles.classCardStatus}`}>
                   <span className={styles.classCardValue}>
                     <span
@@ -350,7 +358,6 @@ function StudentClassesListTab() {
 
 function StudentCalendarSection() {
   const navigate = useNavigate();
-  const location = useLocation();
   const classes = useStudentClasses({ page: 1, pageSize: 100 });
   const classNames = useMemo(
     () => new Map((classes.data?.items ?? []).map((item) => [item.id, item.name])),
@@ -368,7 +375,11 @@ function StudentCalendarSection() {
         role="student"
         classNames={classNames}
         classTeacherNames={classTeacherNames}
-        onManageClass={(session) => navigate(`/my-classes/${session.classId}${location.search}`)}
+        onManageClass={(session) =>
+          navigate(
+            `/my-classes/${session.classId}?tab=calendar&session=${encodeURIComponent(session.id)}`,
+          )
+        }
       />
     </div>
   );

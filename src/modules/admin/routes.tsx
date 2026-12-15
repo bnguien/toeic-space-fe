@@ -9,6 +9,8 @@ import { AdminExamBankPage } from "./pages/AdminExamBankPage";
 import { AdminExamsListPage } from "./pages/AdminExamsListPage";
 import { AdminPartQuestionsPage } from "./pages/AdminPartQuestionsPage";
 import { AdminSectionPage } from "./pages/AdminSectionPage";
+import { TeacherScheduleAdminPage } from "./pages/TeacherScheduleAdminPage";
+import { ClassReportsPage } from "./pages/ClassReportsPage";
 import { ClassesPage } from "./pages/ClassesPage";
 import { ClassesOverviewPage } from "./pages/ClassesOverviewPage";
 import { ClassesLifecyclePage } from "./pages/ClassesLifecyclePage";
@@ -40,6 +42,7 @@ export const adminRoutes: RouteObject[] = [
       { path: "assistant", element: <AssistantRoute /> },
 
       /* Giáo viên, học viên: chưa có API */
+      { path: "teachers/schedule", element: <TeacherScheduleAdminPage /> },
       { path: "teachers/approval", element: <AdminSectionPage /> },
       { path: "teachers/courses", element: <AdminSectionPage /> },
       { path: "students/performance", element: <AdminSectionPage /> },
@@ -84,6 +87,8 @@ export const adminRoutes: RouteObject[] = [
 
       /* Lớp học */
       { path: "classes", element: <ClassesOverviewPage /> },
+      { path: "classes/reports", element: <ClassReportsPage /> },
+      { path: "classes/reports/:classId", element: <ClassReportsPage /> },
       { path: "classes/list", element: <ClassesPage /> },
       { path: "classes/list/:id", element: <ClassesPage /> },
       { path: "classes/facilities", element: <FacilitiesPage /> },

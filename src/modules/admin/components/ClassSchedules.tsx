@@ -6,7 +6,6 @@ import {
   Edit3,
   Globe,
   History,
-  Play,
   Plus,
   Trash2,
   User,
@@ -25,7 +24,6 @@ import { useTeachers } from "../hooks/useClasses";
 import type { ClassStatus } from "../types/class.types";
 import type {
   ClassSchedule,
-  GenerateSessionsInput,
   ScheduleInput,
   SessionMode,
   SessionOperationResult,
@@ -59,7 +57,6 @@ const formatDateTime = (iso: string) =>
 
 interface PendingScheduleConflictSave {
   preview: StudentConflictPreview;
-  action: "schedule" | "generate";
   proceed: () => Promise<unknown>;
 }
 
@@ -89,10 +86,8 @@ export function ClassSchedules({
   const [editingSchedule, setEditingSchedule] = useState<ClassSchedule | "new" | null>(null);
   const [auditScheduleId, setAuditScheduleId] = useState<string | null>(null);
 
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [showBulkCancelModal, setShowBulkCancelModal] = useState(false);
 
-  const [generateResult, setGenerateResult] = useState<SessionOperationResult | null>(null);
   const [cancelResult, setCancelResult] = useState<SessionOperationResult | null>(null);
 
   const [error, setError] = useState("");
@@ -110,10 +105,6 @@ export function ClassSchedules({
   const [formMode, setFormMode] = useState<SessionMode>("Offline");
   const [formEffectiveFrom, setFormEffectiveFrom] = useState(classStartDate ?? "");
   const [formEffectiveTo, setFormEffectiveTo] = useState(classEndDate ?? "");
-
-  // Generate sessions modal states
-  const [genFrom, setGenFrom] = useState(classStartDate ?? "");
-  const [genTo, setGenTo] = useState(classEndDate ?? "");
 
   // Bulk cancel modal states
   const [cancelFromDate, setCancelFromDate] = useState("");
@@ -210,7 +201,6 @@ export function ClassSchedules({
         if (outcome.kind === "warning") {
           setConflictWarning({
             preview: outcome.preview,
-            action: "schedule",
             proceed: async () => outcome.proceed(),
           });
           return;
@@ -224,7 +214,6 @@ export function ClassSchedules({
         if (outcome.kind === "warning") {
           setConflictWarning({
             preview: outcome.preview,
-            action: "schedule",
             proceed: async () => outcome.proceed(),
           });
           return;
@@ -242,50 +231,13 @@ export function ClassSchedules({
     }
   };
 
-  const handleGenerateSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (previewBusy || actions.generate.isPending) return;
-    setError("");
-    setGenerateResult(null);
-
-    if (!genFrom || !genTo) {
-      setError("Vui lòng chọn khoảng ngày tạo buổi học.");
-      return;
-    }
-
-    try {
-      setPreviewBusy(true);
-      const payload: GenerateSessionsInput = { from: genFrom, to: genTo };
-      const outcome = await previewStudentConflictsBeforeSave(
-        () => schedulesApi.previewGenerate(classId, payload),
-        () => actions.generate.mutateAsync(payload),
-      );
-      if (outcome.kind === "warning") {
-        setConflictWarning({
-          preview: outcome.preview,
-          action: "generate",
-          proceed: async () => outcome.proceed(),
-        });
-      } else setGenerateResult(outcome.result);
-    } catch (err) {
-      setError(
-        isStudentConflictPreviewError(err)
-          ? `Không thể kiểm tra trùng lịch. ${classErrorMessage(err.cause)} Chưa tạo buổi học; hãy thử lại.`
-          : classErrorMessage(err),
-      );
-    } finally {
-      setPreviewBusy(false);
-    }
-  };
-
   const confirmConflictSave = async () => {
     if (!conflictWarning || conflictSaving) return;
     setConflictSaving(true);
     setError("");
     try {
-      const result = await conflictWarning.proceed();
-      if (conflictWarning.action === "schedule") setEditingSchedule(null);
-      else setGenerateResult(result as SessionOperationResult);
+      await conflictWarning.proceed();
+      setEditingSchedule(null);
       setConflictWarning(null);
     } catch (err) {
       setConflictWarning(null);
@@ -331,14 +283,11 @@ export function ClassSchedules({
         <div>
           <h3 className={styles.headingTitle}>Lịch học định kỳ hàng tuần</h3>
           <p className={styles.headingSubtitle}>
-            Cấu hình thời khóa biểu định kỳ và tự động sinh các buổi học theo chu kỳ.
+            Các buổi học được tạo tự động ngay khi lưu lịch, không cần thao tác thêm.
           </p>
         </div>
         {canEdit && (
           <div className={styles.headingActions}>
-            <Button size="sm" variant="default" onClick={() => setShowGenerateModal(true)}>
-              <Play size={14} /> Sinh buổi học tự động
-            </Button>
             <Button size="sm" variant="default" onClick={() => setShowBulkCancelModal(true)}>
               <Trash2 size={14} /> Hủy buổi hàng loạt
             </Button>
@@ -486,6 +435,7 @@ export function ClassSchedules({
                     key={day}
                     type="button"
                     className={`${styles.weekdayButton} ${formDays.includes(day) ? styles.weekdayButtonSelected : ""}`}
+                    aria-pressed={formDays.includes(day)}
                     onClick={() => toggleDay(day)}
                   >
                     {DAY_LABELS[day]}
@@ -568,79 +518,6 @@ export function ClassSchedules({
                 />
               </div>
             </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* Generate Sessions Modal */}
-      {showGenerateModal && (
-        <Modal
-          open={showGenerateModal}
-          title="Tạo buổi học tự động từ lịch định kỳ"
-          busy={previewBusy || actions.generate.isPending}
-          onClose={() => {
-            setShowGenerateModal(false);
-            setGenerateResult(null);
-          }}
-          footer={
-            <>
-              <Button
-                variant="default"
-                disabled={previewBusy || actions.generate.isPending}
-                onClick={() => {
-                  setShowGenerateModal(false);
-                  setGenerateResult(null);
-                }}
-              >
-                Đóng
-              </Button>
-              <Button
-                variant="primary"
-                type="submit"
-                form="generate-form"
-                disabled={actions.generate.isPending || previewBusy}
-              >
-                {previewBusy ? "Đang kiểm tra trùng lịch…" : "Bắt đầu tạo"}
-              </Button>
-            </>
-          }
-        >
-          <form id="generate-form" onSubmit={handleGenerateSubmit} className={styles.formGrid}>
-            {error && <div className={styles.errorBanner}>{error}</div>}
-
-            <p style={{ fontSize: "0.84rem", color: "#4f6274" }}>
-              Hệ thống sẽ quét các lịch định kỳ hiện có và tự động sinh các buổi học trong khoảng
-              ngày được chọn. Các buổi đã tồn tại hoặc đã hủy trước đó sẽ được tự động bỏ qua để bảo
-              đảm toàn vẹn.
-            </p>
-
-            <div className={styles.formRow2}>
-              <div className={styles.formField}>
-                <span className={styles.formLabel}>Từ ngày *</span>
-                <DatePicker value={genFrom} onChange={setGenFrom} placeholder="Từ ngày" />
-              </div>
-              <div className={styles.formField}>
-                <span className={styles.formLabel}>Đến ngày *</span>
-                <DatePicker value={genTo} onChange={setGenTo} placeholder="Đến ngày" />
-              </div>
-            </div>
-
-            {generateResult && (
-              <div className={styles.resultCard}>
-                <strong>Kết quả tạo buổi học:</strong>
-                <div>Đã tạo thành công: {generateResult.affected.length} buổi học mới.</div>
-                {generateResult.skipped.length > 0 && (
-                  <div>
-                    Số buổi bỏ qua (đã có hoặc trùng lặp): {generateResult.skipped.length}
-                    <ul className={styles.skipList}>
-                      {generateResult.skipped.slice(0, 5).map((skip, i) => (
-                        <li key={i}>{skip.reason}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
           </form>
         </Modal>
       )}

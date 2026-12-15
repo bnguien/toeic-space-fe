@@ -325,8 +325,9 @@ export function PracticeWorkspace({
     isLast,
   });
   const scoreLabel = result ? scoreHeadline(result.score).label : null;
-  const exitLabel =
-    attempt.source.kind === "PracticeSet" && attempt.source.part
+  const exitLabel = exitTo.startsWith("/my-classes/")
+    ? "Về bài tập của lớp"
+    : attempt.source.kind === "PracticeSet" && attempt.source.part
       ? isListeningPart(attempt.source.part)
         ? "Về Luyện nghe"
         : "Về Luyện đọc"
@@ -342,8 +343,9 @@ export function PracticeWorkspace({
         navigate(`${reviewHref}?q=${cell.questionId}`, { state: { from: nav.from } })
       }
       onReview={() => navigate(reviewHref, { state: { from: nav.from } })}
-      onRetakeWrong={() => startRetake("Wrong")}
-      onRetakeAll={() => setRestartOpen(true)}
+      // A new attempt of assigned work starts from its class assignment (limits, deadline).
+      onRetakeWrong={attempt.assignmentId ? undefined : () => startRetake("Wrong")}
+      onRetakeAll={attempt.assignmentId ? undefined : () => setRestartOpen(true)}
       retaking={retaking}
       resultHref={resultHref}
       onExit={() => leave(exitTo)}

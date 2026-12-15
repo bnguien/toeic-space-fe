@@ -7,11 +7,18 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
+  ClipboardList,
   Clock,
   Edit3,
+  FolderOpen,
+  MessageSquare,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Search,
+  Table2,
   Trash2,
   Users,
 } from "lucide-react";
@@ -22,10 +29,18 @@ import { ClassEnrollments } from "../components/ClassEnrollments";
 import { ClassDefaultRoom } from "../components/ClassDefaultRoom";
 import { ClassSchedules } from "../components/ClassSchedules";
 import { ClassSessions } from "../components/ClassSessions";
+import { env } from "@/config/env";
 import { useCurrentUser } from "@/modules/auth";
+import {
+  ClassroomMaterials,
+  ClassroomPosts,
+  WorkspaceTabs,
+  type WorkspaceTab,
+} from "@/modules/classroom";
+import { ClassAssignments, ClassAttendance, ClassGradebookView } from "@/modules/teacher";
 import { DatePicker } from "@/shared/components/DatePicker";
 import { Select, type SelectOption } from "@/shared/components/Select";
-import { Button, Modal, Segmented } from "../components/ui";
+import { Button, Modal } from "../components/ui";
 import {
   useClassActions,
   useClassDetail,
@@ -42,11 +57,36 @@ import type {
 import { classErrorMessage } from "../utils/classErrorMessage";
 import styles from "./ClassesPage.module.css";
 
-type DetailTab = "info" | "schedules" | "sessions" | "enrollments";
+type DetailTab =
+  | "info"
+  | "enrollments"
+  | "schedules"
+  | "sessions"
+  | "attendance"
+  | "assignments"
+  | "materials"
+  | "gradebook"
+  | "posts";
+
+const detailTabs: WorkspaceTab<DetailTab>[] = [
+  { value: "info", label: "Tổng quan", icon: <Building2 size={15} /> },
+  { value: "enrollments", label: "Học viên", icon: <Users size={15} /> },
+  { value: "schedules", label: "Lịch học", icon: <CalendarDays size={15} /> },
+  { value: "sessions", label: "Buổi học", icon: <Clock size={15} /> },
+  { value: "attendance", label: "Điểm danh", icon: <ClipboardCheck size={15} /> },
+  { value: "assignments", label: "Bài tập", icon: <ClipboardList size={15} /> },
+  { value: "materials", label: "Tài liệu", icon: <FolderOpen size={15} /> },
+  { value: "gradebook", label: "Sổ điểm", icon: <Table2 size={15} /> },
+  // Posts only exist where the backend enables them.
+  ...(env.classroomPosts
+    ? [{ value: "posts" as const, label: "Bài đăng", icon: <MessageSquare size={15} /> }]
+    : []),
+];
 
 const statusLabel: Record<ClassStatus, string> = {
   Draft: "Bản nháp",
   Active: "Đang hoạt động",
+  Paused: "Tạm ngưng",
   Completed: "Đã hoàn thành",
   Archived: "Đã lưu trữ",
 };
@@ -54,6 +94,8 @@ const statusLabel: Record<ClassStatus, string> = {
 const editableStatus: Record<ClassStatus, ClassStatus[]> = {
   Draft: ["Active"],
   Active: ["Completed"],
+  // A paused class goes back to Active through the resume action.
+  Paused: ["Completed"],
   Completed: [],
   Archived: [],
 };
@@ -96,6 +138,12 @@ function ClassForm({
     const value = (name: string) => String(form.get(name) || "").trim();
     const startDate = value("startDate") || null;
     const endDate = value("endDate") || null;
+    const rawMaxStudents = value("maxStudents");
+    const parsedMaxStudents = Number(rawMaxStudents);
+    if (!Number.isInteger(parsedMaxStudents) || parsedMaxStudents <= 0) {
+      setMessage("Sĩ số tối đa phải là số nguyên lớn hơn 0.");
+      return;
+    }
     if (dateRangeInvalid) {
       return;
     }
@@ -108,8 +156,15 @@ function ClassForm({
               description: value("description") || null,
               startDate,
               endDate,
+              maxStudents: parsedMaxStudents,
             }
-          : { name: value("name"), description: value("description") || null, startDate, endDate },
+          : {
+              name: value("name"),
+              description: value("description") || null,
+              startDate,
+              endDate,
+              maxStudents: parsedMaxStudents,
+            },
       );
       onClose();
     } catch (error) {
@@ -199,6 +254,18 @@ function ClassForm({
             )}
           </label>
           <label className={styles.fullWidth}>
+            Sĩ số tối đa
+            <input
+              name="maxStudents"
+              type="number"
+              min={1}
+              step={1}
+              required
+              defaultValue={initial?.maxStudents ?? 30}
+              onChange={() => setMessage("")}
+            />
+          </label>
+          <label className={styles.fullWidth}>
             Mô tả
             <textarea
               name="description"
@@ -227,7 +294,14 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
   const status: ClassStatus | "" =
     statusParam && statusParam in statusLabel ? (statusParam as ClassStatus) : "";
   const [page, setPage] = useState(1);
-  const [detailTab, setDetailTab] = useState<DetailTab>("info");
+  const detailTab =
+    detailTabs.find((tab) => tab.value === searchParams.get("tab"))?.value ?? "info";
+  const setDetailTab = (tab: DetailTab) => {
+    const next = new URLSearchParams();
+    if (status) next.set("status", status);
+    if (tab !== "info") next.set("tab", tab);
+    setSearchParams(next, { replace: true });
+  };
   const [formClass, setFormClass] = useState<ClassItem | "new" | null>(() =>
     searchParams.get("create") === "1" ? "new" : null,
   );
@@ -261,6 +335,8 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
     actions.create.isPending ||
     actions.update.isPending ||
     actions.status.isPending ||
+    actions.pause.isPending ||
+    actions.resume.isPending ||
     actions.archive.isPending ||
     actions.restore.isPending ||
     actions.remove.isPending ||
@@ -482,33 +558,7 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
                 </p>
 
                 <div className={styles.detailTabs}>
-                  <Segmented
-                    label="Các mục quản lý lớp học"
-                    value={detailTab}
-                    onChange={(val) => setDetailTab(val as DetailTab)}
-                    options={[
-                      {
-                        value: "info",
-                        label: "Thông tin & Phòng",
-                        icon: <Building2 size={15} />,
-                      },
-                      {
-                        value: "schedules",
-                        label: "Lịch định kỳ",
-                        icon: <CalendarDays size={15} />,
-                      },
-                      {
-                        value: "sessions",
-                        label: "Buổi học",
-                        icon: <Clock size={15} />,
-                      },
-                      {
-                        value: "enrollments",
-                        label: "Học viên",
-                        icon: <Users size={15} />,
-                      },
-                    ]}
-                  />
+                  <WorkspaceTabs tabs={detailTabs} value={detailTab} onChange={setDetailTab} />
                 </div>
 
                 {detailTab === "info" && (
@@ -521,6 +571,10 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
                       <div>
                         <dt>Thời gian kết thúc</dt>
                         <dd>{dateText(selectedClass.endDate)}</dd>
+                      </div>
+                      <div>
+                        <dt>Sĩ số tối đa</dt>
+                        <dd>{selectedClass.maxStudents ?? 30} học viên</dd>
                       </div>
                       <div>
                         <dt>Cập nhật gần nhất</dt>
@@ -647,6 +701,34 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
                                   : "Lưu trữ lớp"}
                             </button>
                           ))}
+                          {selectedClass.status === "Active" && (
+                            <button
+                              className={styles.secondaryButton}
+                              disabled={busy}
+                              onClick={() =>
+                                setConfirmation({
+                                  title: "Tạm ngưng lớp học?",
+                                  message:
+                                    "Học viên sẽ nhận thông báo và không thể làm bài cho đến khi lớp hoạt động lại.",
+                                  confirmLabel: "Tạm ngưng",
+                                  onConfirm: () => actions.pause.mutateAsync(selectedClass.id),
+                                })
+                              }
+                            >
+                              <Pause size={15} /> Tạm ngưng lớp
+                            </button>
+                          )}
+                          {selectedClass.status === "Paused" && (
+                            <button
+                              className={styles.secondaryButton}
+                              disabled={busy}
+                              onClick={() =>
+                                void run(() => actions.resume.mutateAsync(selectedClass.id))
+                              }
+                            >
+                              <Play size={15} /> Tiếp tục lớp
+                            </button>
+                          )}
                           {selectedClass.status === "Archived" ? (
                             <>
                               <button
@@ -754,7 +836,48 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
                     key={selectedClass.id}
                     classId={selectedClass.id}
                     classStatus={selectedClass.status}
+                    maxStudents={selectedClass.maxStudents ?? 30}
+                    hasDefaultRoom={Boolean(selectedClass.defaultRoomId)}
                   />
+                )}
+
+                {detailTab === "attendance" && (
+                  <ClassAttendance key={selectedClass.id} classId={selectedClass.id} />
+                )}
+
+                {detailTab === "assignments" && (
+                  <ClassAssignments
+                    key={selectedClass.id}
+                    classId={selectedClass.id}
+                    canManage={
+                      selectedClass.status === "Draft" || selectedClass.status === "Active"
+                    }
+                  />
+                )}
+
+                {detailTab === "materials" && (
+                  <ClassroomMaterials
+                    key={selectedClass.id}
+                    classId={selectedClass.id}
+                    canManage={isAdmin}
+                    startDate={selectedClass.startDate}
+                    endDate={selectedClass.endDate}
+                  />
+                )}
+
+                {detailTab === "gradebook" && (
+                  <ClassGradebookView
+                    key={selectedClass.id}
+                    classId={selectedClass.id}
+                    embedded
+                    gradingPath={(id) =>
+                      `/admin/classes/list/${selectedClass.id}?tab=assignments&assignment=${id}`
+                    }
+                  />
+                )}
+
+                {detailTab === "posts" && (
+                  <ClassroomPosts key={selectedClass.id} classId={selectedClass.id} space="admin" />
                 )}
               </>
             )}

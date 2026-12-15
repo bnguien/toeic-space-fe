@@ -1,10 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { schedulesApi } from "../api/schedules.api";
-import type {
-  CancelRangeRequest,
-  GenerateSessionsInput,
-  ScheduleInput,
-} from "../types/schedule.types";
+import type { CancelRangeRequest, ScheduleInput } from "../types/schedule.types";
 
 export const scheduleKeys = {
   all: ["admin", "class-schedules"] as const,
@@ -34,8 +30,10 @@ export function useScheduleActions(classId: string) {
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: scheduleKeys.classSchedules(classId) });
-    // Generating or cancelling sessions from schedules affects class-sessions
+    // Saving a schedule generates or moves its sessions, so every list and calendar changes.
     void queryClient.invalidateQueries({ queryKey: ["admin", "class-sessions"] });
+    void queryClient.invalidateQueries({ queryKey: ["teacher", "class-sessions"] });
+    void queryClient.invalidateQueries({ queryKey: ["calendar"] });
   };
 
   const create = useMutation({
@@ -56,11 +54,6 @@ export function useScheduleActions(classId: string) {
     onSuccess: invalidate,
   });
 
-  const generate = useMutation({
-    mutationFn: (payload: GenerateSessionsInput) => schedulesApi.generate(classId, payload),
-    onSuccess: invalidate,
-  });
-
   const bulkCancel = useMutation({
     mutationFn: (payload: CancelRangeRequest) => schedulesApi.bulkCancel(classId, payload),
     onSuccess: invalidate,
@@ -69,7 +62,6 @@ export function useScheduleActions(classId: string) {
   return {
     create,
     update,
-    generate,
     bulkCancel,
   };
 }

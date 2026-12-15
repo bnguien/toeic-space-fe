@@ -3,6 +3,7 @@ export { AuthLayout } from "./components/AuthLayout";
 export { RequireAuth } from "./components/RequireAuth";
 export { RegisterPage } from "./pages/RegisterPage";
 export { VerifyEmailPage } from "./pages/VerifyEmailPage";
+export { ChangePasswordPage } from "./pages/ChangePasswordPage";
 export {
   useCurrentUser,
   useLogout,

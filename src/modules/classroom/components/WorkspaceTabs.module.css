@@ -1,0 +1,63 @@
+.scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* One line that scrolls sideways, so seven sections stay readable on a phone. */
+.scroll > .tabs {
+  flex-wrap: nowrap;
+  max-width: none;
+}
+
+.scroll > .tabs > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lineScroll {
+  scrollbar-width: none;
+}
+.line {
+  display: flex;
+  gap: clamp(8px, 2vw, 24px);
+  width: max-content;
+}
+.line button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 2px 8px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.line button:hover {
+  color: var(--ui-text);
+}
+.line button[aria-pressed="true"] {
+  border-bottom-color: var(--ui-navy);
+  color: var(--ui-navy-text);
+  font-weight: 700;
+}
+.line button:focus-visible {
+  outline: 2px solid var(--ui-blue-mid);
+  outline-offset: -3px;
+}
+.line small {
+  color: var(--ui-subtle);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.line button[aria-pressed="true"] small {
+  color: inherit;
+}
