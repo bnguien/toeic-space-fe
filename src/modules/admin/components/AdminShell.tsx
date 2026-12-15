@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/modules/notifications";
 import { useCurrentUser, useLogout, type UserRole } from "@/modules/auth";
 import { AdminLayout } from "@/shared/layouts/AdminLayout";
 
@@ -32,7 +33,12 @@ export function AdminShell() {
         }
         onLogout={() => logout.mutate()}
         loggingOut={logout.isPending}
-        headerActions={<AskAiButton />}
+        headerActions={
+          <>
+            <AskAiButton />
+            <NotificationBell />
+          </>
+        }
       />
     </AssistantChatProvider>
   );
