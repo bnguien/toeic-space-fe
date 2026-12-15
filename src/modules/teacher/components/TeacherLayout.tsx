@@ -1,6 +1,6 @@
+import { NotificationBell } from "@/modules/notifications";
 import { useState } from "react";
 import {
-  Bell,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -147,10 +147,7 @@ export function TeacherLayout() {
             <strong>{user?.fullName || "Giáo viên"}!</strong>
           </div>
           <div className={styles.headerActions}>
-            <button className={styles.bell} aria-label="Thông báo">
-              <Bell size={18} />
-              <i>4</i>
-            </button>
+            <NotificationBell />
             <Link to="/teacher/settings" className={styles.profile}>
               {avatar ? (
                 <img src={avatar} alt="" />

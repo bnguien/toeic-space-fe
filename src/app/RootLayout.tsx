@@ -1,3 +1,4 @@
+import { NotificationRuntime } from "@/modules/notifications";
 import { Outlet, useLocation, useMatches } from "react-router-dom";
 import { BackToTop } from "@/shared/components/BackToTop/BackToTop";
 import { DocumentTitleReset } from "@/shared/components/DocumentTitle/DocumentTitleReset";
@@ -20,6 +21,7 @@ export const RootLayout = () => {
     // "Bôi đen để tra" is site-wide for learners; the CMS keeps plain text selection.
     <SelectionLookupProvider disabled={isAdminRoute || isTeacherRoute}>
       {/* Before Outlet: resets the tab title first, then the routed page can set its own. */}
+      <NotificationRuntime />
       <DocumentTitleReset />
       {!isAdminRoute && !isTeacherRoute && !isBare && <Navbar />}
       <Outlet />

@@ -1,3 +1,4 @@
+import { NotificationCenter } from "@/modules/notifications";
 import { Navigate, Outlet, type RouteObject } from "react-router-dom";
 
 import { RequireAuth } from "@/modules/auth";
@@ -129,7 +130,7 @@ export const adminRoutes: RouteObject[] = [
 
       /* Hệ thống */
       { path: "system/roles", element: <AdminSectionPage /> },
-      { path: "system/notifications", element: <AdminSectionPage /> },
+      { path: "system/notifications/:notificationId?", element: <NotificationCenter /> },
       { path: "system/toeic-config", element: <AdminSectionPage /> },
       { path: "system/content-config", element: <AdminSectionPage /> },
       { path: "system/error-reports", element: <AdminSectionPage /> },

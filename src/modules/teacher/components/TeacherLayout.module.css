@@ -198,7 +198,6 @@
   align-items: center;
   gap: 0.75rem;
 }
-.bell,
 .logout {
   position: relative;
   width: 38px;
@@ -209,21 +208,6 @@
   border: 1px solid #e2e8f0;
   border-radius: 11px;
   background: #fff;
-}
-.bell i {
-  position: absolute;
-  top: -5px;
-  right: -4px;
-  width: 17px;
-  height: 17px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #f6c9d2;
-  color: #3a4a63;
-  font: 800 0.58rem sans-serif;
-  font-style: normal;
 }
 .profile {
   display: flex;
@@ -333,10 +317,6 @@
   }
   .search input {
     font-size: 0.66rem;
-  }
-  .bell {
-    width: 34px;
-    height: 34px;
   }
   .profile img,
   .profile > span {
