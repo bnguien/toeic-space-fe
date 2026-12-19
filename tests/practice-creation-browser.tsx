@@ -29,6 +29,11 @@ const questions = [4, 5].flatMap((part) =>
   [1, 2].map((index) => ({
     id: `00000000-0000-4000-8000-0000000000${part}${index}`,
     part: `Part${part}`,
+    section: part === 4 ? "Listening" : "Reading",
+    version: 1,
+    orderIndex: index,
+    preferAiExplanation: false,
+    practiceSetIds: [],
     questionNumber: index,
     questionText: `Synthetic Part ${part} question ${index}`,
     optionA: "Alpha",

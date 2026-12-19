@@ -74,6 +74,7 @@ export function DataTable<T>({
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: T) => {
+    if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       onRowClick?.(row);

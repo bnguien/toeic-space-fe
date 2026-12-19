@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { EmptyState, classErrorMessage } from "@/modules/admin";
 import { Select } from "@/shared/components/Select";
@@ -7,7 +8,13 @@ import { SessionAttendance } from "./SessionAttendance";
 import styles from "./ClassAssignments.module.css";
 
 /** Attendance of one class, session by session; opens on the latest session that has started. */
-export function ClassAttendance({ classId }: { classId: string }) {
+export function ClassAttendance({
+  classId,
+  renderHistory,
+}: {
+  classId: string;
+  renderHistory?: (sessionId: string) => ReactNode;
+}) {
   const [params, setParams] = useSearchParams();
   const { query: sessions, held: choices, initial } = useClassAttendanceSessions(classId);
   const selected = choices.find((item) => item.id === params.get("session")) ?? initial;
@@ -44,6 +51,7 @@ export function ClassAttendance({ classId }: { classId: string }) {
               setParams(next, { replace: true });
             }}
           />
+          {renderHistory?.(selected.id)}
           <SessionAttendance key={selected.id} sessionId={selected.id} cancelled={false} />
         </>
       )}

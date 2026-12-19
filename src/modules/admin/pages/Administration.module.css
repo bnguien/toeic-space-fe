@@ -1,0 +1,246 @@
+.stack,
+.metric,
+.field,
+.options,
+.metrics {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stack p {
+  margin: 0;
+  line-height: 1.6;
+}
+.stack small,
+.metric small,
+.metrics small,
+.between small {
+  display: block;
+  color: var(--ui-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.between,
+.row,
+.metrics > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.between {
+  justify-content: space-between;
+}
+.excerpt {
+  max-width: 34ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.metric {
+  gap: 4px;
+  max-width: 36ch;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+.metric progress {
+  width: 106px;
+  max-width: 100%;
+  height: 8px;
+  accent-color: var(--theme-strong);
+}
+.metrics {
+  gap: 12px;
+}
+.metrics > div {
+  padding: 18px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  gap: 14px;
+}
+.metrics strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--theme-strong);
+  background: var(--theme-soft);
+  border-radius: 14px;
+}
+.field {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.field input,
+.field textarea,
+.quote {
+  box-sizing: border-box;
+  color: var(--ui-text);
+  background: var(--ui-canvas);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--ui-line);
+  min-width: 0;
+  width: 100%;
+  white-space: pre-wrap;
+  resize: vertical;
+}
+.field input:focus-visible,
+.field textarea:focus-visible,
+.options button:focus-visible,
+.setting input:focus-visible {
+  outline: 3px solid var(--theme-light);
+  outline-offset: 2px;
+}
+.setting {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 10px 0 20px;
+  border-bottom: 1px solid var(--ui-line);
+  cursor: pointer;
+}
+.setting small {
+  margin-top: 5px;
+}
+.setting .symbol {
+  display: none;
+}
+.setting input {
+  appearance: none;
+  width: 46px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--ui-muted);
+  cursor: pointer;
+  margin: 0;
+}
+.setting input::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+}
+.setting input:checked {
+  background: var(--theme-strong);
+}
+.setting input:checked::after {
+  transform: translateX(20px);
+}
+.options {
+  gap: 6px;
+}
+.options button {
+  border: 1px solid var(--ui-line);
+  text-align: left;
+  background: var(--ui-surface);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+  padding: 10px;
+  color: inherit;
+}
+.options button > span:first-child {
+  min-width: 0;
+  flex: 1 1 200px;
+  white-space: normal;
+}
+.options button[aria-pressed="true"],
+.options button:enabled:hover {
+  border-color: var(--theme-mid);
+  background: var(--theme-soft);
+}
+.options button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.error {
+  color: var(--ui-rose);
+  font-size: 14px;
+}
+.scroll {
+  overflow-x: auto;
+}
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.matrix th,
+.matrix td {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--ui-line);
+  min-width: 84px;
+}
+.matrix th:first-child {
+  text-align: left;
+  min-width: 126px;
+  position: sticky;
+  left: 0;
+  background: var(--ui-surface);
+}
+.matrix th {
+  font-weight: 600;
+}
+.matrix thead th {
+  color: var(--ui-muted);
+}
+.matrix td[data-active="true"] {
+  background: var(--theme-soft);
+}
+.matrix svg {
+  color: var(--ui-muted);
+  vertical-align: middle;
+}
+.matrix svg[aria-label="Được phép"] {
+  color: var(--theme-strong);
+  stroke-width: 3;
+}
+@media (min-width: 768px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .setting {
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+  }
+  .setting .symbol {
+    display: inline-grid;
+  }
+}
+@media (min-width: 1024px) {
+  .metrics > div {
+    padding: 22px;
+  }
+  .matrix th,
+  .matrix td {
+    padding: 14px 18px;
+  }
+}

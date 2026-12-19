@@ -1,0 +1,55 @@
+.card,
+.card form {
+  display: grid;
+  gap: 14px;
+}
+.card {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 18px;
+  border: 1px solid var(--ui-line);
+  line-height: 1.55;
+}
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  margin: 0;
+}
+.card p,
+.card small {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ui-muted);
+}
+.card textarea {
+  min-width: 0;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+}
+.card button {
+  justify-self: start;
+  cursor: pointer;
+  color: var(--ui-blue-strong);
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+}
+.card button[type="submit"] {
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: var(--ui-blue-strong);
+  color: white;
+}
+.card button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

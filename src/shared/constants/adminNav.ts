@@ -79,6 +79,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
     children: [
       { key: "exams-overview", label: "Tổng quan", path: "/admin/exams" },
       { key: "exams-list", label: "Đề thi", path: "/admin/exams/list" },
+      { key: "exams-passages", label: "Nhóm câu (Passage)", path: "/admin/exams/passages" },
       { key: "exams-part-1", label: "Part 1 (Mô tả hình ảnh)", path: "/admin/exams/part-1" },
       { key: "exams-part-2", label: "Part 2 (Hỏi - Đáp)", path: "/admin/exams/part-2" },
       { key: "exams-part-3", label: "Part 3 (Hội thoại ngắn)", path: "/admin/exams/part-3" },

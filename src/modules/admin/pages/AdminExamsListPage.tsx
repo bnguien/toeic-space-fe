@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
-import { Download, LayoutGrid, Library, RefreshCw, Rows3 } from "lucide-react";
+import { Download, LayoutGrid, Library, Plus, RefreshCw, Rows3 } from "lucide-react";
 
 import mascot from "@/assets/mascot/oy2-reading.png";
 
-import { STATUS_LABELS } from "../components/exam-bank/bank.constants";
+import { CATEGORY_LABELS, STATUS_LABELS } from "../components/exam-bank/bank.constants";
+import { ExamFormModal } from "../components/exam-bank/ExamFormModal";
 import bank from "../components/exam-bank/bank.module.css";
 import { ExamDrawer } from "../components/exam-bank/ExamDrawer";
 import library from "../components/exam-bank/ExamLibrary.module.css";
@@ -11,6 +12,7 @@ import { ExamLibraryItem } from "../components/exam-bank/ExamLibraryItem";
 import { examColumns, exportExams } from "../components/exam-bank/examTable";
 import {
   AdminPage,
+  Button,
   ButtonLink,
   DataTable,
   DataToolbar,
@@ -21,7 +23,7 @@ import {
   useListParams,
 } from "../components/ui";
 import uiStyles from "../components/ui/ui.module.css";
-import { useBankOverview, useExams } from "../hooks/useExamBank";
+import { useBankOverview, useBankPage, useExamCategories, useExams } from "../hooks/useExamBank";
 import { apiErrorMessage } from "../utils/apiError";
 
 const PAGE_SIZE = 12;
@@ -35,13 +37,17 @@ export function AdminExamsListPage() {
   const list = useListParams();
   const view = list.get("view") === "cards" ? "cards" : "table";
   const status = list.get("status");
+  const categories = useExamCategories();
+  const [creating, setCreating] = useState(false);
   const filters = {
     Page: list.page,
     PageSize: PAGE_SIZE,
     Search: list.get("search") || undefined,
     Status: status || undefined,
+    Category: list.get("category") || undefined,
   };
   const exams = useExams(filters);
+  useBankPage(list.page, exams.isPlaceholderData ? undefined : exams.data?.totalPages, list.set);
   const overview = useBankOverview();
   const [exporting, setExporting] = useState(false);
   const { set: setParam } = list;
@@ -98,7 +104,26 @@ export function AdminExamsListPage() {
         search={list.get("search")}
         onSearch={onSearch}
         placeholder="Tìm tên hoặc mã đề"
-        filters={[{ key: "status", label: "Trạng thái", value: status, options: STATUS_OPTIONS }]}
+        trailing={
+          <Button variant="primary" icon={<Plus size={16} />} onClick={() => setCreating(true)}>
+            Tạo đề thi
+          </Button>
+        }
+        filters={[
+          { key: "status", label: "Trạng thái", value: status, options: STATUS_OPTIONS },
+          {
+            key: "category",
+            label: "Danh mục",
+            value: list.get("category"),
+            options: [
+              { value: "", label: "Mọi danh mục" },
+              ...(categories.data ?? []).map(({ category }) => ({
+                value: category,
+                label: CATEGORY_LABELS[category] ?? category,
+              })),
+            ],
+          },
+        ]}
         onFilterChange={(key, value) => list.set(key, value)}
         onClearFilters={() => list.clear(["view"])}
         leading={
@@ -178,7 +203,20 @@ export function AdminExamsListPage() {
         </div>
       )}
 
-      <ExamDrawer examId={list.get("exam") || null} onClose={() => list.set("exam", "")} />
+      {creating && (
+        <ExamFormModal
+          onClose={() => setCreating(false)}
+          onSaved={(id) => {
+            setCreating(false);
+            list.update({ exam: id, page: "", category: "", status: "", search: "" });
+          }}
+        />
+      )}
+      <ExamDrawer
+        key={list.get("exam")}
+        examId={list.get("exam") || null}
+        onClose={() => list.set("exam", "")}
+      />
     </AdminPage>
   );
 }

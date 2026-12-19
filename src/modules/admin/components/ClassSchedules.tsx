@@ -1,3 +1,4 @@
+import { ClassAuditHistory } from "./audit/ClassAuditHistory";
 import { useState, type FormEvent } from "react";
 import {
   CalendarDays,
@@ -49,11 +50,6 @@ const DAY_LABELS: Record<number, string> = {
 
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(new Date(`${iso}T00:00:00`));
-
-const formatDateTime = (iso: string) =>
-  new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" }).format(
-    new Date(iso),
-  );
 
 interface PendingScheduleConflictSave {
   preview: StudentConflictPreview;
@@ -618,58 +614,7 @@ export function ClassSchedules({
             </Button>
           }
         >
-          <div style={{ maxHeight: 400, overflowY: "auto" }}>
-            {auditQuery.isLoading ? (
-              <p style={{ color: "#748698", fontSize: "0.85rem" }}>Đang tải nhật ký kiểm toán...</p>
-            ) : auditQuery.data?.length === 0 ? (
-              <p style={{ color: "#748698", fontSize: "0.85rem" }}>Chưa có thay đổi nào.</p>
-            ) : (
-              auditQuery.data?.map((audit) => (
-                <div key={audit.id} className={styles.auditItem}>
-                  <div
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: "50%",
-                      background: "#4e8cae",
-                      marginTop: 4,
-                    }}
-                  />
-                  <div>
-                    <div>
-                      <strong>Hành động: {audit.action}</strong>
-                      {" · "}
-                      <small style={{ color: "#798c9e" }}>{formatDateTime(audit.changedAt)}</small>
-                    </div>
-                    {audit.previousValue && (
-                      <pre
-                        style={{
-                          fontSize: "0.72rem",
-                          background: "#f4f7f9",
-                          padding: 6,
-                          borderRadius: 4,
-                          marginTop: 4,
-                        }}
-                      >
-                        Cũ: {audit.previousValue}
-                      </pre>
-                    )}
-                    <pre
-                      style={{
-                        fontSize: "0.72rem",
-                        background: "#e8f4fb",
-                        padding: 6,
-                        borderRadius: 4,
-                        marginTop: 4,
-                      }}
-                    >
-                      Mới: {audit.newValue}
-                    </pre>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <ClassAuditHistory query={auditQuery} />
         </Modal>
       )}
 

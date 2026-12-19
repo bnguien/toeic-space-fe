@@ -803,6 +803,7 @@
 
 .pages {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -1256,6 +1257,14 @@
 
   .cardGrid[data-layout="wide-left"] {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+/* Leave room to scroll the actions into view beside wide name and email cells. */
+@media (max-width: 540px) {
+  .table th:first-child,
+  .table td:first-child {
+    position: static;
   }
 }
 

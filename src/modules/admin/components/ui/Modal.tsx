@@ -74,6 +74,8 @@ export function Modal({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
+        // Escape should only close the top dialog when a form is opened from a drawer.
+        event.stopPropagation();
         event.preventDefault();
         if (!busy) onClose();
       }}

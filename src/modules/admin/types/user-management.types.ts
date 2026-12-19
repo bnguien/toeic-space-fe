@@ -37,6 +37,7 @@ export interface UserListFilters {
   role?: UserRole;
   status?: ManagedUserStatus;
   deleted?: boolean;
+  compact?: boolean;
   sort?: ManagedUserSort;
   page: number;
   pageSize: number;
