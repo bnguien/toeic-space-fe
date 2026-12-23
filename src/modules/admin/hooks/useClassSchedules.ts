@@ -22,6 +22,7 @@ export function useScheduleAudit(classId: string, scheduleId: string | null) {
     queryKey: scheduleId ? scheduleKeys.audit(classId, scheduleId) : scheduleKeys.all,
     queryFn: ({ signal }) => (scheduleId ? schedulesApi.audit(classId, scheduleId, signal) : []),
     enabled: Boolean(classId && scheduleId),
+    staleTime: 0,
   });
 }
 

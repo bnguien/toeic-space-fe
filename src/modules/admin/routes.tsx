@@ -7,7 +7,9 @@ import { AdminShell } from "./components/AdminShell";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminExamBankPage } from "./pages/AdminExamBankPage";
 import { AdminExamsListPage } from "./pages/AdminExamsListPage";
+import { AdminPassagesPage } from "./pages/AdminPassagesPage";
 import { AdminPartQuestionsPage } from "./pages/AdminPartQuestionsPage";
+import { AuditLogsPage } from "./pages/AuditLogsPage";
 import { AdminSectionPage } from "./pages/AdminSectionPage";
 import { TeacherScheduleAdminPage } from "./pages/TeacherScheduleAdminPage";
 import { ClassReportsPage } from "./pages/ClassReportsPage";
@@ -41,11 +43,11 @@ export const adminRoutes: RouteObject[] = [
       },
       { path: "assistant", element: <AssistantRoute /> },
 
-      /* Giáo viên, học viên: chưa có API */
+      /* Giáo viên, học viên */
       { path: "teachers/schedule", element: <TeacherScheduleAdminPage /> },
-      { path: "teachers/approval", element: <AdminSectionPage /> },
-      { path: "teachers/courses", element: <AdminSectionPage /> },
-      { path: "students/performance", element: <AdminSectionPage /> },
+      { path: "teachers/approval", lazy: () => import("./pages/TeacherApprovalPage") },
+      { path: "teachers/courses", lazy: () => import("./pages/TeacherCoursesPage") },
+      { path: "students/performance", lazy: () => import("./pages/StudentPerformancePage") },
 
       /* Tài khoản: chỉ quản trị viên, API kiểm tra cùng quy tắc. */
       {
@@ -104,6 +106,7 @@ export const adminRoutes: RouteObject[] = [
       /* Ngân hàng đề */
       { path: "exams", element: <AdminExamBankPage /> },
       { path: "exams/list", element: <AdminExamsListPage /> },
+      { path: "exams/passages", element: <AdminPassagesPage /> },
       ...Array.from({ length: 7 }, (_, index) => ({
         path: `exams/list/:testId/part-${index + 1}`,
         element: <AdminPartQuestionsPage key={`exam-${index + 1}`} part={index + 1} />,
@@ -134,13 +137,13 @@ export const adminRoutes: RouteObject[] = [
       { path: "analytics/behavior", element: <AdminSectionPage /> },
 
       /* Hệ thống */
-      { path: "system/roles", element: <AdminSectionPage /> },
+      { path: "system/roles", lazy: () => import("./pages/RolesPage") },
       { path: "system/notifications/:notificationId?", element: <NotificationCenter /> },
       { path: "system/toeic-config", element: <AdminSectionPage /> },
       { path: "system/content-config", element: <AdminSectionPage /> },
       { path: "system/error-reports", element: <AdminSectionPage /> },
-      { path: "system/audit-log", element: <AdminSectionPage /> },
-      { path: "system/config", element: <AdminSectionPage /> },
+      { path: "system/audit-log", element: <AuditLogsPage /> },
+      { path: "system/config", lazy: () => import("./pages/SystemSettingsPage") },
     ],
   },
 ];

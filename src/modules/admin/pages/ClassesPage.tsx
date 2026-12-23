@@ -27,6 +27,7 @@ import { ClassActionDialog, type ClassActionConfirmation } from "../components/C
 import { ClassListTable } from "../components/ClassListTable";
 import { ClassEnrollments } from "../components/ClassEnrollments";
 import { ClassDefaultRoom } from "../components/ClassDefaultRoom";
+import { AttendanceHistory } from "../components/audit/ClassAuditHistory";
 import { ClassSchedules } from "../components/ClassSchedules";
 import { ClassSessions } from "../components/ClassSessions";
 import { env } from "@/config/env";
@@ -842,7 +843,11 @@ export function ClassesPage({ archived = false }: { archived?: boolean }) {
                 )}
 
                 {detailTab === "attendance" && (
-                  <ClassAttendance key={selectedClass.id} classId={selectedClass.id} />
+                  <ClassAttendance
+                    key={selectedClass.id}
+                    classId={selectedClass.id}
+                    renderHistory={(id) => <AttendanceHistory key={id} sessionId={id} />}
+                  />
                 )}
 
                 {detailTab === "assignments" && (

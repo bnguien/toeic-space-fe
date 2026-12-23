@@ -27,6 +27,7 @@ export function useSessionAudit(sessionId: string | null) {
     queryKey: sessionId ? sessionKeys.audit(sessionId) : sessionKeys.all,
     queryFn: ({ signal }) => (sessionId ? sessionsApi.audit(sessionId, signal) : []),
     enabled: Boolean(sessionId),
+    staleTime: 0,
   });
 }
 
