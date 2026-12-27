@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 
-import { EmptyState, IconButton } from "../../components/ui";
+import {
+  AssistantTurn,
+  AssistantWaiting,
+  AssistantWelcome,
+  ChatThread,
+  ChoiceButtons,
+  UserTurn,
+} from "@/shared/components/Assistant";
+import { IconButton } from "@/shared/components/ui";
+
+import { useAssistantChat } from "../hooks/useAssistantChat";
 import type { ChatMessage } from "../types/assistant.types";
 import { answerToPlainText } from "../utils/answerParser";
-import { GENERAL_SUGGESTIONS } from "../utils/departments";
+import { departmentLabel, SUGGESTIONS } from "../utils/departments";
 import { AnswerView } from "./AnswerView";
-import { SpecialistChip } from "./SpecialistChip";
 import styles from "./assistant.module.css";
-
-function Typing() {
-  return (
-    <div className={styles.typing} role="status" aria-label="Trợ lý đang trả lời">
-      <span />
-      <span />
-      <span />
-    </div>
-  );
-}
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -30,6 +29,7 @@ function CopyButton({ text }: { text: string }) {
 
   return (
     <IconButton
+      size="sm"
       label={copied ? "Đã chép" : "Chép câu trả lời"}
       onClick={() => {
         void navigator.clipboard
@@ -38,130 +38,94 @@ function CopyButton({ text }: { text: string }) {
           .catch(() => undefined);
       }}
     >
-      {copied ? <Check size={15} /> : <Copy size={15} />}
+      {copied ? <Check size={14} /> : <Copy size={14} />}
     </IconButton>
   );
 }
 
-function Options({
-  options,
-  busy,
-  onPick,
-}: {
-  options: string[];
-  busy: boolean;
-  onPick: (text: string) => void;
-}) {
+/** Who answered: "Thu Ngân · Đơn hàng & doanh thu". */
+function Specialist({ specialist }: { specialist: NonNullable<ChatMessage["specialist"]> }) {
+  const department = departmentLabel(specialist.capability);
   return (
-    <div className={styles.options}>
-      {options.map((option) => (
-        <button
-          key={option}
-          type="button"
-          className={styles.option}
-          disabled={busy}
-          onClick={() => onPick(option)}
-        >
-          {option}
-        </button>
-      ))}
-    </div>
+    <p className={styles.specialist}>
+      <strong>{specialist.name || specialist.code}</strong>
+      {department && ` · ${department}`}
+    </p>
   );
 }
 
-function AssistantTurn({
-  message,
-  busy,
-  onPick,
-  onNavigate,
-}: {
-  message: ChatMessage;
-  busy: boolean;
-  onPick: (text: string) => void;
-  onNavigate?: () => void;
-}) {
-  return (
-    <div className={styles.turn} data-message={message.id}>
-      <span className={styles.avatar} aria-hidden="true">
-        <Sparkles size={14} />
-      </span>
-      <div className={styles.turnBody}>
-        {message.specialist && <SpecialistChip specialist={message.specialist} />}
-        {message.status === "pending" ? (
-          <Typing />
-        ) : (
-          <AnswerView
-            text={message.text}
-            tone={message.status === "error" ? "error" : undefined}
-            onNavigate={onNavigate}
-          />
-        )}
-        {message.status === "clarify" && !!message.options?.length && (
-          <Options options={message.options} busy={busy} onPick={onPick} />
-        )}
-        {message.status === "done" && message.text && (
-          <div className={styles.turnTools}>
-            <CopyButton text={message.text} />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** Conversation shown in the header drawer and on /admin/assistant. */
-export function AssistantThread({
-  messages,
-  busy,
-  onSend,
-  onNavigate,
-}: {
-  messages: ChatMessage[];
-  busy: boolean;
-  onSend: (text: string) => void;
-  onNavigate?: () => void;
-}) {
+/** The conversation, shown in the panel and on /admin/assistant. */
+export function AssistantThread({ onNavigate }: { onNavigate?: () => void }) {
+  const { messages, busy, send } = useAssistantChat();
   const threadRef = useRef<HTMLDivElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const last = messages[messages.length - 1];
 
-  // A long answer is read from its question down; anything else keeps the end in view.
+  // A new answer is read from its question down; while waiting, the end stays in view.
   useEffect(() => {
-    const last = messages[messages.length - 1];
-    const turn =
-      last && last.role === "assistant" && last.status !== "pending"
-        ? threadRef.current?.querySelector<HTMLElement>(`[data-message="${last.id}"]`)
-        : null;
-    if (turn && turn.offsetHeight > window.innerHeight * 0.6) {
-      (turn.previousElementSibling ?? turn).scrollIntoView({ block: "start" });
-    } else {
-      endRef.current?.scrollIntoView({ block: "end" });
-    }
-  }, [messages]);
+    if (!last) return;
+    const turn = threadRef.current?.querySelector<HTMLElement>(`[data-message="${last.id}"]`);
+    const question = turn?.previousElementSibling;
+    if (last.status === "pending") turn?.scrollIntoView({ block: "end" });
+    else if (turn && turn.offsetHeight > window.innerHeight * 0.6)
+      question?.scrollIntoView({ block: "start" });
+    else turn?.scrollIntoView({ block: "nearest" });
+  }, [last]);
+
+  if (!last) {
+    return (
+      <AssistantWelcome
+        title="Bạn cần xem hay làm gì?"
+        suggestions={SUGGESTIONS}
+        onPick={(text) => void send(text)}
+      />
+    );
+  }
 
   return (
-    <div ref={threadRef} className={styles.thread} aria-live="polite">
-      {messages.length === 0 && (
-        <EmptyState
-          title="Bạn cần xem gì?"
-          action={<Options options={GENERAL_SUGGESTIONS} busy={busy} onPick={onSend} />}
-        />
-      )}
-      {messages.map((message) =>
-        message.role === "user" ? (
-          <p key={message.id} className={styles.question} data-message={message.id}>
-            {message.text}
-          </p>
-        ) : (
+    <ChatThread ref={threadRef}>
+      {messages.map((message) => {
+        if (message.role === "user") {
+          return (
+            <UserTurn
+              key={message.id}
+              id={message.id}
+              text={message.shown ?? message.text}
+              at={message.at}
+            />
+          );
+        }
+        // Only the newest answer can still be replied to.
+        const open = message === last && !busy;
+        const answered = message.status !== "pending";
+        return (
           <AssistantTurn
             key={message.id}
-            message={message}
-            busy={busy}
-            onPick={onSend}
-            onNavigate={onNavigate}
-          />
-        ),
-      )}
-      <div ref={endRef} />
-    </div>
+            id={message.id}
+            status={message.status}
+            at={answered ? message.at : undefined}
+            tools={message.status === "done" && <CopyButton text={message.text} />}
+          >
+            {message.specialist && <Specialist specialist={message.specialist} />}
+            {answered ? (
+              <AnswerView
+                text={message.text}
+                tone={message.status === "error" ? "error" : undefined}
+                onNavigate={onNavigate}
+                onChoose={open ? (choice) => void send(choice.message, choice.label) : undefined}
+              />
+            ) : (
+              <AssistantWaiting />
+            )}
+            {message.status === "clarify" && !!message.options?.length && (
+              <ChoiceButtons
+                items={message.options.map((option) => ({ label: option, message: option }))}
+                disabled={!open}
+                onPick={(option) => void send(option.message)}
+              />
+            )}
+          </AssistantTurn>
+        );
+      })}
+    </ChatThread>
   );
 }

@@ -1,35 +1,21 @@
-/* One centred column: the conversation and its composer. */
-
-.layout {
-  display: flex;
-  justify-content: center;
-  min-height: calc(100dvh - 190px);
-}
-
-.main {
-  --assistant-bubble-bg: var(--ui-surface);
+/* One reading column: the conversation, its composer at the bottom of the window. */
+.chat {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  max-width: 920px;
   width: 100%;
+  max-width: 860px;
+  min-height: calc(100dvh - 210px);
+  margin: 0 auto;
 }
-
-.main > :first-child {
+.thread {
   flex: 1;
+  display: grid;
+  padding-bottom: 24px;
 }
-
-.composerBar {
+.composer {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  padding: 12px 0 20px;
-  background: var(--bg-app, var(--ui-canvas));
-}
-
-@media (max-width: 1023px) {
-  .layout {
-    min-height: 0;
-  }
+  padding: 8px 0 20px;
+  background: var(--bg-app);
 }

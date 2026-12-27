@@ -5,7 +5,7 @@ import { httpClient } from "@/services/http";
 import { useCurrentUser, useLogout, type UserRole } from "@/modules/auth";
 import { AdminLayout } from "@/shared/layouts/AdminLayout";
 
-import { AskAiButton, AssistantChatProvider } from "../assistant";
+import { AskAiButton, AssistantChatProvider, AssistantDock } from "../assistant";
 
 const ROLE_LABELS: Record<UserRole, string> = {
   Admin: "Quản trị viên",
@@ -35,7 +35,7 @@ export function AdminShell() {
     return () => httpClient.interceptors.response.eject(id);
   }, [client]);
 
-  // One conversation for the header drawer and the assistant page.
+  // One conversation for the panel and the assistant page.
   return (
     <AssistantChatProvider>
       <AdminLayout
@@ -57,6 +57,7 @@ export function AdminShell() {
             <NotificationBell />
           </>
         }
+        overlay={<AssistantDock />}
       />
     </AssistantChatProvider>
   );
