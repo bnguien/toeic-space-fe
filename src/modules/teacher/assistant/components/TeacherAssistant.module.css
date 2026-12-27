@@ -1,0 +1,580 @@
+/* Teacher assistant: floating button, teacher blocks in an answer (tables with actions, what was done) and the
+   confirmation card. The panel, the turns and the composer come from shared/components/Assistant. */
+
+.fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 18px 0 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-raised);
+  color: var(--ui-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.fab:hover {
+  border-color: var(--ui-blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fab[data-busy] {
+    animation: working 1.4s ease-in-out infinite;
+  }
+  .spin {
+    animation: spin 0.9s linear infinite;
+  }
+}
+@keyframes working {
+  50% {
+    border-color: var(--ui-blue);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 640px) {
+  .fab {
+    padding: 0 7px;
+  }
+  .fabLabel {
+    display: none;
+  }
+  .fabBadge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+  }
+}
+
+.fab:focus-visible,
+.earlier > button:focus-visible,
+.recipientToggle:focus-visible,
+.recipientCheck:focus-visible {
+  outline: 2px solid var(--ui-blue);
+  outline-offset: 2px;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Dates and counts in an answer: semibold ink, tabular (colour is kept for status). */
+.hlDate {
+  color: var(--ui-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hlCount {
+  color: var(--ui-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--ui-muted);
+  font-weight: 500;
+}
+.followNote {
+  color: var(--ui-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Tables in an answer: the shared table look, compact. */
+.tableBlock {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+.tableBlock h4 {
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ui-line);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.tableBlock table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tableBlock th,
+.tableBlock td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ui-line);
+  text-align: left;
+  vertical-align: top;
+}
+.tableBlock th {
+  background: var(--ui-canvas);
+  color: var(--ui-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tableBlock tr:last-child td {
+  border-bottom: 0;
+}
+.rowActions {
+  text-align: right;
+  white-space: nowrap;
+}
+.rowActions > * + * {
+  margin-left: 4px;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.linkRow {
+  display: flex;
+}
+
+/* "Đã thực hiện": what the assistant just did (green = done), each with its quick link. */
+.changes {
+  width: 100%;
+  padding: 4px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+.changes ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.changes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ui-text);
+  font-size: 13.5px;
+}
+.changes li + li {
+  border-top: 1px solid var(--ui-line);
+}
+.changeIcon {
+  flex: none;
+  color: var(--ui-correct);
+}
+.changeLabel {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.changeHere {
+  flex: none;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+/* Cards left from an earlier visit, folded into one line. */
+.earlier {
+  margin-bottom: 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+}
+.earlier > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.earlier > button:hover {
+  background: var(--ui-hover);
+}
+.earlier > button svg {
+  flex: none;
+  color: var(--ui-muted);
+  transition: transform 0.15s ease;
+}
+.earlier > button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.earlier > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 12px 12px;
+}
+
+/* ── Confirmation card: flat, 1px line; waiting reads from the buttons, not from a colour wash ── */
+.approval {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ui-blue-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+.approval[data-state="error"] {
+  border-color: var(--ui-wrong);
+}
+.approval[data-state="approved"],
+.approval[data-state="rejected"],
+.approval[data-state="gone"] {
+  border-color: var(--ui-line);
+  background: transparent;
+}
+.approvalHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-canvas);
+  color: var(--ui-text);
+  font-size: 14px;
+}
+.approvalHead strong {
+  font-weight: 700;
+}
+.approvalBody {
+  display: flex;
+  flex-direction: column;
+}
+.approvalLead {
+  margin: 0;
+  padding: 12px 14px 0;
+  font-size: 13.5px;
+}
+.actionSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.actionSection + .actionSection {
+  border-top: 1px solid var(--ui-line);
+}
+.actionSection[data-off] .actionTitle,
+.actionSection[data-off] .targetChip {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.actionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.actionIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ui-blue-soft);
+  color: var(--ui-blue);
+}
+.actionIcon[data-kind="generic"] {
+  background: var(--ui-canvas);
+  color: var(--ui-muted);
+}
+.actionTitle {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.targetChip {
+  max-width: 100%;
+}
+.previewButton {
+  align-self: flex-start;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: minmax(84px, max-content) minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 0;
+  margin: 0;
+  font-size: 13.5px;
+}
+.fieldRow {
+  display: contents;
+}
+.fieldRow dt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 0;
+  color: var(--ui-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.fieldRow dd {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0;
+  color: var(--ui-text);
+  font-weight: 600;
+  line-height: 20px;
+}
+.fieldRow[data-wide] dt {
+  grid-column: 1 / -1;
+  padding-bottom: 0;
+}
+.fieldRow[data-wide] dd {
+  grid-column: 1 / -1;
+  padding-top: 2px;
+}
+.fieldValue {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.fieldText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fieldTools {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin: -6px -6px -6px 0;
+}
+.editedBadge {
+  flex: none;
+}
+.fieldSelect {
+  width: 100%;
+}
+.longValue {
+  display: block;
+  font-weight: 500;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fieldEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* A short input followed by the rest of the value, flowing as text ("[20] câu · Part 5 · …"). */
+.inlineEditor {
+  line-height: 2;
+}
+.inlineEditor > :first-child {
+  display: inline-block;
+  width: 84px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.inlineSuffix {
+  color: var(--ui-text);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.fieldEditorFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.fieldProblem {
+  color: var(--ui-wrong);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Recipients of several messages */
+.recipients {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  list-style: none;
+}
+.recipient + .recipient {
+  border-top: 1px solid var(--ui-line);
+}
+.recipient[data-off] .recipientName,
+.recipient[data-off] .recipientPreview {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.recipient[data-open] {
+  background: var(--ui-canvas);
+}
+.recipientRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+}
+.recipientCheck {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ui-blue);
+  cursor: pointer;
+}
+.recipientToggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.recipientName {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 45%;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recipientPreview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--ui-muted);
+  transition: transform 0.15s ease;
+}
+.recipient[data-open] .chevron {
+  transform: rotate(180deg);
+}
+.recipientBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px 34px;
+  font-size: 13.5px;
+}
+.recipientTools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Folded card: green check when done, muted cross when cancelled. */
+.decidedLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 8px 6px 12px;
+  color: var(--ui-muted);
+  font-size: 13.5px;
+}
+.decidedLine[data-state="approved"] {
+  color: var(--ui-text);
+}
+.decidedIcon {
+  flex: none;
+}
+.decidedLine[data-state="approved"] .decidedIcon {
+  color: var(--ui-correct);
+}
+.decidedText {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.approvalError {
+  margin: 0;
+  padding: 0 14px 12px;
+  color: var(--ui-wrong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.approvalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--ui-line);
+}
+.editedNote {
+  margin-left: auto;
+  color: var(--ui-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workSpin {
+    animation: as-spin 0.9s linear infinite;
+  }
+}
+@keyframes as-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

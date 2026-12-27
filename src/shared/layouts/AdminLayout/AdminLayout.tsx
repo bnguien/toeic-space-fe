@@ -15,6 +15,8 @@ interface AdminLayoutProps {
   loggingOut?: boolean;
   /** Rendered in the header, right side (e.g. the AI assistant button). */
   headerActions?: ReactNode;
+  /** Floats over every page (e.g. the AI assistant panel). */
+  overlay?: ReactNode;
 }
 
 export const AdminLayout = ({
@@ -22,6 +24,7 @@ export const AdminLayout = ({
   onLogout,
   loggingOut = false,
   headerActions,
+  overlay,
 }: AdminLayoutProps) => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
@@ -87,6 +90,7 @@ export const AdminLayout = ({
           <Outlet />
         </main>
       </div>
+      {overlay}
     </div>
   );
 };

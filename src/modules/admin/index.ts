@@ -47,5 +47,6 @@ export type {
   MeetLinkView,
 } from "./types/schedule.types";
 export { MarkdownPreview } from "./components/MarkdownPreview";
+export { AnswerView } from "./assistant/components/AnswerView";
 // Last: admin pages reuse teacher and assignment components that import the kit above from here.
 export { adminRoutes } from "./routes";

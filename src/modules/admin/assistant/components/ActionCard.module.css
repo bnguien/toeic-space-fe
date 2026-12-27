@@ -1,0 +1,151 @@
+/* Something to decide: the only framed, raised block of an answer. */
+.card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ui-blue-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  background: var(--ui-blue-soft);
+  color: var(--ui-blue-strong);
+  font-size: 14px;
+}
+.card header svg {
+  flex: none;
+}
+.card strong {
+  color: inherit;
+  font-weight: 700;
+}
+.summary {
+  margin: 0;
+  padding: 12px 14px 0;
+  font-weight: 600;
+}
+
+.changes {
+  display: grid;
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.entity {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+.entity:not(:first-child) {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-line);
+}
+.changes dt {
+  max-width: 160px;
+  color: var(--ui-muted);
+}
+.changes dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.changes dd svg {
+  flex: none;
+  color: var(--ui-subtle);
+}
+.changes del {
+  color: var(--ui-muted);
+}
+.changes ins {
+  font-weight: 700;
+  text-decoration: none;
+}
+.more {
+  margin: -4px 14px 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card > .warning,
+.card > .error {
+  padding: 0 14px 12px;
+}
+.warning,
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ui-pearl-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.error {
+  color: var(--ui-wrong);
+}
+
+.card footer,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.card footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--ui-line);
+}
+.count {
+  margin-left: auto;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+
+/* Decided: one quiet line. */
+.outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  color: var(--ui-muted);
+  font-size: 13.5px;
+}
+.outcome > svg {
+  flex: none;
+  margin-top: 3px;
+}
+.outcome > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.outcome p {
+  margin: 0;
+}
+.outcome[data-tone="done"] {
+  border-color: var(--ui-correct-line);
+  background: var(--ui-correct-soft);
+  color: var(--ui-text);
+}
+.outcome[data-tone="done"] > svg {
+  color: var(--ui-correct);
+}

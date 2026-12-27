@@ -1,22 +1,25 @@
-import { Fragment, useMemo, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ClipboardList, ExternalLink, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ExternalLink, TrendingDown, TrendingUp } from "lucide-react";
+
+import { ChoiceButtons } from "@/shared/components/Assistant";
 
 import {
   formatNumber,
   parseAnswer,
   parseInline,
-  type AnswerAction,
   type AnswerBlock,
+  type AnswerChoice,
   type AnswerLink,
   type AnswerStat,
   type Inline,
 } from "../utils/answerParser";
+import { ActionCard } from "./ActionCard";
 import { AnswerChart } from "./AnswerChart";
 import styles from "./assistant.module.css";
 
-/** Blocks that need the whole width of the thread. */
-const WIDE_BLOCKS = new Set<AnswerBlock["kind"]>(["chart", "stats", "table", "action"]);
+/** Draws plain text runs (the teacher assistant marks dates and counts). React nodes only, never HTML. */
+const DecorateText = createContext<((text: string) => ReactNode) | null>(null);
 
 function LinkTo({
   link,
@@ -44,6 +47,7 @@ function LinkTo({
 }
 
 function Pieces({ pieces, onNavigate }: { pieces: Inline[]; onNavigate?: () => void }) {
+  const decorate = useContext(DecorateText);
   return (
     <>
       {pieces.map((piece, index) => {
@@ -61,7 +65,7 @@ function Pieces({ pieces, onNavigate }: { pieces: Inline[]; onNavigate?: () => v
             </LinkTo>
           );
         }
-        return <Fragment key={index}>{piece.text}</Fragment>;
+        return <Fragment key={index}>{decorate ? decorate(piece.text) : piece.text}</Fragment>;
       })}
     </>
   );
@@ -100,20 +104,15 @@ function StatTiles({ items }: { items: AnswerStat[] }) {
   );
 }
 
-/** A change the assistant proposes. Actions are not run from TOEIC Space yet: title and summary only. */
-function ActionCard({ action }: { action: AnswerAction }) {
-  return (
-    <div className={styles.action}>
-      <ClipboardList size={16} aria-hidden="true" />
-      <div>
-        <strong>{action.title}</strong>
-        {action.summary && <p>{action.summary}</p>}
-      </div>
-    </div>
-  );
-}
-
-function Block({ block, onNavigate }: { block: AnswerBlock; onNavigate?: () => void }) {
+function Block({
+  block,
+  onNavigate,
+  onChoose,
+}: {
+  block: AnswerBlock;
+  onNavigate?: () => void;
+  onChoose?: (choice: AnswerChoice) => void;
+}) {
   switch (block.kind) {
     case "text":
       return (
@@ -218,48 +217,51 @@ function Block({ block, onNavigate }: { block: AnswerBlock; onNavigate?: () => v
     case "stats":
       return <StatTiles items={block.items} />;
     case "action":
-      return <ActionCard action={block.action} />;
+      return <ActionCard action={block.action} onNavigate={onNavigate} />;
+    case "choices":
+      return (
+        <ChoiceButtons
+          layout="list"
+          items={block.choices}
+          disabled={!onChoose}
+          onPick={(choice) => onChoose?.(choice)}
+        />
+      );
   }
 }
 
 /**
- * One answer of the assistant: each part ("## …") in its own bubble; lists, tables, figures, charts
- * and media drawn as such. No raw HTML is ever rendered: the parser drops tags and React escapes the rest.
+ * One answer of the assistant: text flowing on the panel; figures, tables, charts and changes to confirm framed.
+ * No raw HTML is ever rendered: the parser drops tags and React escapes the rest.
  */
 export function AnswerView({
   text,
   tone,
   onNavigate,
+  onChoose,
+  decorate,
 }: {
   text: string;
   tone?: "error";
-  /** Called when an in-app link is followed (the drawer closes itself). */
+  /** Called when an in-app link is followed (the panel may close itself). */
   onNavigate?: () => void;
+  /** Picks one of the things the assistant asks about; left out, the choices are only shown. */
+  onChoose?: (choice: AnswerChoice) => void;
+  decorate?: (text: string) => ReactNode;
 }) {
   const sections = useMemo(() => parseAnswer(text), [text]);
   return (
-    <div className={styles.bubbles}>
-      {sections.map((section, index) => (
-        <section
-          key={index}
-          className={styles.bubble}
-          data-tone={tone}
-          data-wide={
-            section.blocks.some(
-              (block) =>
-                WIDE_BLOCKS.has(block.kind) ||
-                (block.kind === "media" && block.media !== "audio" && block.media !== "link"),
-            )
-              ? "true"
-              : undefined
-          }
-        >
-          {section.title && <h3 className={styles.partTitle}>{section.title}</h3>}
-          {section.blocks.map((block, b) => (
-            <Block key={b} block={block} onNavigate={onNavigate} />
-          ))}
-        </section>
-      ))}
-    </div>
+    <DecorateText.Provider value={decorate ?? null}>
+      <div className={styles.answer} data-tone={tone}>
+        {sections.map((section, index) => (
+          <section key={index}>
+            {section.title && <h3>{section.title}</h3>}
+            {section.blocks.map((block, b) => (
+              <Block key={b} block={block} onNavigate={onNavigate} onChoose={onChoose} />
+            ))}
+          </section>
+        ))}
+      </div>
+    </DecorateText.Provider>
   );
 }
