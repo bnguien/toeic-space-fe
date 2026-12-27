@@ -190,8 +190,77 @@ test("tokens: several on one line, cut across lines, unknown kinds dropped", () 
   assert.equal(out[0].kind, "stats");
   assert.equal(blocks('[[widget:{"x":1}]]').length, 0);
   assert.equal(blocks('[[chart:{"type":"bar"}]]').length, 0);
-  const [action] = blocks('[[action:{"title":"Mở khoá","summary":"Mở 3 đề","tier":2}]]');
-  assert.deepEqual(action, { kind: "action", action: { title: "Mở khoá", summary: "Mở 3 đề" } });
+});
+
+test("a prepared change: what it does, until when, and how it is confirmed", () => {
+  const read = (token) => blocks(`[[action:${JSON.stringify(token)}]]`)[0].action;
+  const change = {
+    entity: "Lớp A1",
+    id: "x",
+    field: "Trạng thái",
+    before: "Bản nháp",
+    after: "Mở",
+  };
+  const prepared = read({
+    previewToken: "abc_DEF-123",
+    action: "class.activate",
+    tier: 2,
+    title: "Khai giảng lớp",
+    summary: "Khai giảng Lớp A1",
+    changes: [change],
+    affected: 3,
+    reversible: true,
+    expiresAt: "2026-12-27T10:00:00Z",
+  });
+  assert.deepEqual(prepared, {
+    title: "Khai giảng lớp",
+    summary: "Khai giảng Lớp A1",
+    tier: 2,
+    token: "abc_DEF-123",
+    changes: [{ entity: "Lớp A1", field: "Trạng thái", before: "Bản nháp", after: "Mở" }],
+    affected: 3,
+    reversible: true,
+    expiresAt: Date.parse("2026-12-27T10:00:00Z"),
+    redirect: null,
+  });
+
+  const onPage = (path) =>
+    read({ tier: 3, title: "Xoá lớp", previewToken: "t", redirect: { path, title: "Lớp A1" } });
+  assert.deepEqual(onPage("/admin/classes/1").redirect, {
+    path: "/admin/classes/1",
+    title: "Lớp A1",
+  });
+  assert.equal(onPage("/admin/classes/1").token, null, "tier 3 is never confirmed in the chat");
+  assert.equal(onPage("https://evil.example/admin").redirect, null);
+
+  // Missing or malformed details never invent something to confirm.
+  const bare = read({ title: "Mở khoá", summary: "Mở 3 đề", changes: "x", expiresAt: "soon" });
+  assert.deepEqual(
+    [bare.token, bare.changes, bare.affected, bare.reversible, bare.expiresAt],
+    [null, [], 0, false, null],
+  );
+});
+
+test("a line that only repeats the card below it is dropped", () => {
+  const card = '[[action:{"title":"Tạo mã giảm giá","summary":"Tạo mã GIAM15","tier":2}]]';
+  const kinds = (lines) => blocks(lines.join("\n")).map((block) => block.kind);
+  assert.deepEqual(kinds(["Dạ em soạn xong ạ.", "Tạo mã GIAM15", card]), ["text", "action"]);
+  assert.deepEqual(kinds(["Tạo mã GIAM15", "Anh xem nhé.", card]), ["text", "text", "action"]);
+});
+
+test("several matches become choices whose id stays out of sight", () => {
+  const id = "1f0c8a52-6d2b-4a75-9c1e-0a1b2c3d4e5f";
+  const [text, list] = blocks(
+    `Dạ có 2 mục khớp ạ.\n- Dời buổi học Buổi 1 · 19:00 (mã ${id})\n- Dời buổi học Buổi 2 (mã ${id})`,
+  );
+  assert.equal(text.kind, "text");
+  assert.equal(list.kind, "choices");
+  assert.deepEqual(list.choices[0], {
+    label: "Dời buổi học Buổi 1 · 19:00",
+    message: `Dời buổi học Buổi 1 · 19:00 (mã ${id})`,
+  });
+  assert.equal(list.choices.length, 2);
+  assert.equal(blocks("- Mã TET2027 (mã giảm giá)")[0].kind, "list");
 });
 
 test("plain text of an answer", () => {

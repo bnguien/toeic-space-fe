@@ -67,9 +67,33 @@ export interface AnswerStat {
   hint: string;
 }
 
+export interface ActionChange {
+  entity: string;
+  field: string;
+  before: string;
+  after: string;
+}
+
+/** A change the assistant prepared. Nothing has happened yet: the person confirms it, or opens the page (tier 3). */
 export interface AnswerAction {
   title: string;
   summary: string;
+  /** 1: small, 2: worth a second look, 3: done on its own page only. */
+  tier: 1 | 2 | 3;
+  /** Names the prepared change to the server; null when there is nothing to confirm here. */
+  token: string | null;
+  changes: ActionChange[];
+  affected: number;
+  reversible: boolean;
+  /** Milliseconds since the epoch. */
+  expiresAt: number | null;
+  redirect: { path: string; title: string } | null;
+}
+
+/** One of several things a request matched; `message` is what picks it. */
+export interface AnswerChoice {
+  label: string;
+  message: string;
 }
 
 export type AnswerBlock =
@@ -80,7 +104,8 @@ export type AnswerBlock =
   | { kind: "links"; links: AnswerLink[] }
   | { kind: "chart"; chart: AnswerChart }
   | { kind: "stats"; items: AnswerStat[] }
-  | { kind: "action"; action: AnswerAction };
+  | { kind: "action"; action: AnswerAction }
+  | { kind: "choices"; choices: AnswerChoice[] };
 
 export interface AnswerSection {
   title?: string;
@@ -112,6 +137,8 @@ const ISO_DATE =
 const ISO_MONTH = /^(\d{4})-(\d{2})$/;
 /** The assistant cuts lines at 200 characters: a piece of exactly 199 was cut mid-word, so it joins without a space. */
 const HARD_CUT_LENGTH = 199;
+/** "Dời buổi học Buổi 3 (mã 1f0c…)": the id is for the assistant, never for the reader. */
+const CHOICE = /^(.+?)\s*\(mã ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)$/i;
 
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i;
 const AUDIO_EXT = /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus)$/i;
@@ -164,7 +191,7 @@ export function shortUrl(url: string): string {
   return text.length > 48 ? `${text.slice(0, 47)}…` : text;
 }
 
-/** http(s) URLs open in a new tab; "/admin/…" paths open with the router. Anything else is not a link. */
+/** http(s) URLs open in a new tab; paths of this site open with the router. Anything else is not a link. */
 export function resolveLink(url: string): { href: string; internal: boolean } | null {
   const value = url.trim();
   if (!value || /[\s<>"'`]/.test(value)) return null;
@@ -172,6 +199,9 @@ export function resolveLink(url: string): { href: string; internal: boolean } | 
   try {
     const parsed = new URL(value);
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (parsed.origin === globalThis.location?.origin) {
+      return { href: parsed.pathname + parsed.search + parsed.hash, internal: true };
+    }
     return { href: parsed.href, internal: false };
   } catch {
     return null;
@@ -331,6 +361,19 @@ const statTokenSchema = z.object({
 const actionTokenSchema = z.object({
   title: text(120),
   summary: text(400),
+  tier: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
+  previewToken: z.string().min(1).max(64).nullish().catch(null),
+  changes: z
+    .array(z.object({ entity: text(120), field: text(80), before: text(200), after: text(200) }))
+    .nullish()
+    .catch(null),
+  affected: z.number().int().nonnegative().nullish().catch(null),
+  reversible: z.boolean().nullish().catch(null),
+  expiresAt: z.string().nullish().catch(null),
+  redirect: z
+    .object({ path: z.string(), title: text(80) })
+    .nullish()
+    .catch(null),
 });
 
 function foldSlices(data: ChartPoint[], key: string): ChartPoint[] {
@@ -410,8 +453,21 @@ export function readStat(raw: unknown): AnswerStat | null {
 export function readAction(raw: unknown): AnswerAction | null {
   const parsed = actionTokenSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const title = parsed.data.title || "Đề xuất thay đổi";
-  return { title, summary: parsed.data.summary };
+  const token = parsed.data;
+  const changes = token.changes ?? [];
+  const page = token.redirect ? resolveLink(token.redirect.path) : null;
+  const expiresAt = Date.parse(token.expiresAt ?? "");
+  return {
+    title: token.title || "Đề xuất thay đổi",
+    summary: token.summary,
+    tier: token.tier,
+    token: token.tier === 3 ? null : (token.previewToken ?? null),
+    changes,
+    affected: token.affected ?? changes.length,
+    reversible: token.reversible ?? false,
+    expiresAt: Number.isNaN(expiresAt) ? null : expiresAt,
+    redirect: page?.internal ? { path: page.href, title: token.redirect?.title ?? "" } : null,
+  };
 }
 
 /* ---------- the answer ---------- */
@@ -550,6 +606,14 @@ export function parseAnswer(value: string): AnswerSection[] {
     }
 
     const bullet = BULLET.exec(line);
+    const choice = bullet && CHOICE.exec(clean(bullet[1]));
+    if (choice) {
+      const entry = { label: choice[1], message: choice[0] };
+      const last = lastBlock();
+      if (last?.kind === "choices") last.choices.push(entry);
+      else current().blocks.push({ kind: "choices", choices: [entry] });
+      continue;
+    }
     const numbered = bullet ? null : NUMBERED.exec(line);
     const item = bullet ?? numbered;
     if (item) {
@@ -571,6 +635,17 @@ export function parseAnswer(value: string): AnswerSection[] {
     current().blocks.push({ kind: "text", text: cleaned });
   }
   flushTable();
+  // The assistant often says what a card does right above it: the card says it, once is enough.
+  for (const section of sections) {
+    section.blocks = section.blocks.filter((block, index) => {
+      const next = section.blocks[index + 1];
+      return !(
+        block.kind === "text" &&
+        next?.kind === "action" &&
+        [next.action.summary, next.action.title].includes(block.text)
+      );
+    });
+  }
   return sections.filter((section) => section.blocks.length || section.title);
 }
 
@@ -634,6 +709,8 @@ function blockToPlain(block: AnswerBlock): string {
       return block.items.map(statToPlain).join("\n");
     case "action":
       return [`Đề xuất: ${block.action.title}`, block.action.summary].filter(Boolean).join("\n");
+    case "choices":
+      return block.choices.map((choice) => `- ${choice.message}`).join("\n");
   }
 }
 

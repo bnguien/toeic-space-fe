@@ -279,6 +279,14 @@ export const assistantTaskSchema = z.object({
   }),
 });
 
+/** Answer of a confirmed change: what was done, where to see it, and the way back (null when there is none). */
+export const assistantActionResultSchema = z.object({
+  summary: looseText,
+  page: looseText,
+  undoToken: looseText,
+  warning: looseText,
+});
+
 export const assistantAgentSchema = z.object({
   code: z.string().min(1),
   name: z.string(),

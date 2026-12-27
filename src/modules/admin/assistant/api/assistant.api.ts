@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { httpClient } from "@/services/http";
 
 import {
+  assistantActionResultSchema,
   assistantAgentsSchema,
   assistantReplySchema,
   assistantTaskSchema,
@@ -33,6 +34,13 @@ export const assistantApi = {
       (await httpClient.get(`${base}/tasks/${encodeURIComponent(taskId)}`)).data,
       "admin/assistant/tasks/{id}",
     ),
+  /** Runs a change the assistant prepared and the administrator just confirmed (or its undo). */
+  execute: async (previewToken: string) =>
+    parseResponse(
+      assistantActionResultSchema,
+      (await httpClient.post(`${base}/actions/execute`, { previewToken })).data,
+      "POST admin/assistant/actions/execute",
+    ),
   agents: async (signal?: AbortSignal) =>
     parseResponse(
       assistantAgentsSchema,
@@ -41,11 +49,18 @@ export const assistantApi = {
     ),
 };
 
+/** The preview is used up, out of time or out of date: only a new one can run. */
+export const isSpentPreview = (error: unknown) =>
+  isAxiosError(error) &&
+  ["preview_expired", "preview_stale"].includes(
+    String((error.response?.data as { code?: unknown } | undefined)?.code),
+  );
+
 /** A plain sentence for the person; never a status code or an internal error name. */
 export function assistantError(error: unknown): string {
   if (isAxiosError(error)) {
     const status = error.response?.status ?? 0;
-    if (status === 429) return "Bạn hỏi hơi nhanh, chờ vài giây rồi thử lại nhé.";
+    if (status === 429) return "Bạn thao tác hơi nhanh, chờ vài giây rồi thử lại nhé.";
     if (status >= 500 || !error.response) {
       return "Trợ lý đang bận hoặc mất kết nối. Bạn thử lại sau ít phút nhé.";
     }
