@@ -9,6 +9,7 @@ import {
   type AttendanceInput,
   type AttendanceStatus,
 } from "../api/attendance.api";
+import { useRefreshSpace } from "../hooks/useTeacherSpace";
 import styles from "./SessionAttendance.module.css";
 
 const labels = attendanceStatusLabels;
@@ -31,8 +32,12 @@ export function SessionAttendance({
     queryFn: ({ signal }) => attendanceApi.roster(sessionId, search, signal),
     retry: false,
   });
+  const refreshSpace = useRefreshSpace();
   const refresh = () =>
-    client.invalidateQueries({ queryKey: ["teacher", "attendance", sessionId] });
+    Promise.all([
+      client.invalidateQueries({ queryKey: ["teacher", "attendance", sessionId] }),
+      refreshSpace(),
+    ]);
   const bulk = useMutation({
     mutationFn: (items: AttendanceInput[]) => attendanceApi.bulk(sessionId, items),
     onSuccess: async () => {

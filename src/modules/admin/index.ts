@@ -1,4 +1,3 @@
-export { adminRoutes } from "./routes";
 export { AdminDashboardPage } from "./pages/AdminDashboardPage";
 export { CoursesPage } from "./pages/CoursesPage";
 export { CoursesOverviewPage } from "./pages/CoursesOverviewPage";
@@ -7,8 +6,11 @@ export { CourseTagInput } from "./components/CourseTagInput";
 export { coursesApi } from "./api/courses.api";
 export * from "./types/course.types";
 
+export { useBankOverview, useExamDetail, useExams, useQuestions } from "./hooks/useExamBank";
 export { examBankApi } from "./api/exam-bank.api";
+export { ExamLibraryGrid } from "./components/exam-bank/ExamLibraryGrid";
 export { QuestionPreview } from "./components/exam-bank/QuestionPreview";
+export { questionColumns } from "./components/exam-bank/questionTable";
 export { ConfirmDialog } from "./components/ui/Modal";
 export { Drawer } from "./components/ui/Drawer";
 export { PART_NAMES, DIFFICULTY_LABELS } from "./components/exam-bank/bank.constants";
@@ -20,10 +22,14 @@ export {
   AdminPage,
   Badge,
   Button,
+  DataTable,
   EmptyState,
   ListHero,
   OverviewHero,
   Pagination,
+  TrendChart,
+  type Column,
+  type TrendSeries,
 } from "./components/ui";
 export { Modal } from "./components/ui";
 export { sessionsApi } from "./api/sessions.api";
@@ -41,3 +47,5 @@ export type {
   MeetLinkView,
 } from "./types/schedule.types";
 export { MarkdownPreview } from "./components/MarkdownPreview";
+// Last: admin pages reuse teacher and assignment components that import the kit above from here.
+export { adminRoutes } from "./routes";

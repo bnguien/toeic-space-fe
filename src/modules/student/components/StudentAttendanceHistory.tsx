@@ -13,7 +13,7 @@ const format = (date: string) =>
     timeStyle: "short",
   }).format(new Date(date));
 
-export function StudentAttendanceHistory() {
+export function StudentAttendanceHistory({ classId }: { classId?: string }) {
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<AttendanceStatus | "">("");
   const history = useQuery({
@@ -22,7 +22,25 @@ export function StudentAttendanceHistory() {
     retry: false,
   });
   const classes = useStudentClasses({ page: 1, pageSize: 100 });
-  const matching = (history.data ?? []).filter((record) => !status || record.status === status);
+  const historySessionIds = classId
+    ? [...new Set(history.data?.map((record) => record.classSessionId))]
+    : [];
+  const historySessions = useQueries({
+    queries: historySessionIds.map((id) => ({
+      queryKey: ["student", "class-session", id],
+      queryFn: ({ signal }: { signal: AbortSignal }) => sessionsApi.get(id, signal),
+      retry: false,
+    })),
+  });
+  const ids = new Set(
+    historySessions.flatMap((query) =>
+      query.data && query.data.classId === classId ? [query.data.id] : [],
+    ),
+  );
+  const matching = (history.data ?? []).filter(
+    (record) =>
+      (!classId || ids.has(record.classSessionId)) && (!status || record.status === status),
+  );
   const pageRecords = matching.slice((page - 1) * 10, page * 10);
   const sessionIds = [...new Set(pageRecords.map((record) => record.classSessionId))];
   const sessionQueries = useQueries({
@@ -62,14 +80,23 @@ export function StudentAttendanceHistory() {
           />
         </label>
       </div>
-      {history.isPending ? (
+      {history.isPending || historySessions.some((query) => query.isPending) ? (
         <p className={styles.notice} role="status">
           Đang tải lịch sử điểm danh…
         </p>
-      ) : history.isError ? (
+      ) : history.isError || historySessions.some((query) => query.isError) ? (
         <div className={styles.notice} role="alert">
           Không thể tải lịch sử điểm danh.{" "}
-          <button onClick={() => void history.refetch()}>Thử lại</button>
+          <button
+            onClick={() => {
+              void history.refetch();
+              historySessions
+                .filter((query) => query.isError)
+                .forEach((query) => void query.refetch());
+            }}
+          >
+            Thử lại
+          </button>
         </div>
       ) : !matching.length ? (
         <div className={styles.notice}>

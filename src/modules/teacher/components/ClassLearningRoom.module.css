@@ -1,0 +1,132 @@
+.room {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+.heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+}
+.heading p {
+  margin: 0.35rem 0 0;
+  color: var(--ui-muted);
+  font-size: 0.9rem;
+}
+.heading a {
+  color: var(--ui-blue);
+  font-size: 0.9rem;
+}
+.session {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+.meetCamera {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  background: var(--ui-surface);
+  color: var(--ui-blue);
+  cursor: pointer;
+}
+.meetCamera:hover {
+  background: var(--ui-blue-soft);
+}
+.meetCamera:focus-visible {
+  outline: 2px solid var(--ui-blue);
+  outline-offset: 3px;
+}
+.meetCamera:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.meeting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-blue-soft);
+  border-radius: 12px;
+}
+.meeting > div:first-child {
+  margin-right: auto;
+}
+.meeting small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ui-muted);
+}
+.sessionHead,
+.sessionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sessionHead {
+  justify-content: space-between;
+}
+.sessionHead h3 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.8rem;
+  margin: 0;
+}
+.facts dt {
+  color: var(--ui-muted);
+  font-size: 0.75rem;
+}
+.facts dd {
+  margin: 0.2rem 0 0;
+  color: var(--ui-text);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.meeting strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Teacher workspace (Space shell): its type scale and palette, with the shell's own variables. */
+.room[data-role="teacher"] .heading h2 {
+  font-size: 1.3rem;
+}
+.room[data-role="teacher"] .heading p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+.room[data-role="teacher"] :is(.meetCamera, .meeting) {
+  border-color: var(--line);
+}
+.room[data-role="teacher"] .meetCamera {
+  background: var(--card);
+}
+.room[data-role="teacher"] :is(.meeting, .meetCamera:hover) {
+  background: var(--blue-soft);
+}

@@ -1,4 +1,15 @@
-import type { BankOverview } from "../../types/exam-bank.types";
+import type { BankOverview, Question } from "../../types/exam-bank.types";
+
+export const QUESTION_RANGES: Record<Question["part"], [number, number]> = {
+  Part1: [1, 6],
+  Part2: [7, 31],
+  Part3: [32, 70],
+  Part4: [71, 100],
+  Part5: [101, 130],
+  Part6: [131, 146],
+  Part7: [147, 200],
+};
+export const PASSAGE_PARTS: Question["part"][] = ["Part3", "Part4", "Part6", "Part7"];
 
 export const PART_NAMES = [
   "Mô tả hình ảnh",

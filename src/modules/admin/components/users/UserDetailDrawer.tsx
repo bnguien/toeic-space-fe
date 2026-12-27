@@ -13,6 +13,7 @@ import {
   useUserDetail,
 } from "../../hooks/useManagedUsers";
 import type { ManagedUserDetail } from "../../types/user-management.types";
+import { adminId } from "../../utils/administration";
 import {
   formatDate,
   formatDateTime,
@@ -22,7 +23,17 @@ import {
   ROLE_LABELS,
   userErrorMessage,
 } from "../../utils/userManagement";
-import { Button, ConfirmDialog, Drawer, DrawerSection, EmptyState, Facts, Highlights } from "../ui";
+import auditStyles from "../audit/audit.module.css";
+import {
+  Button,
+  ButtonLink,
+  ConfirmDialog,
+  Drawer,
+  DrawerSection,
+  EmptyState,
+  Facts,
+  Highlights,
+} from "../ui";
 import { RoleBadge, StatusBadge, UserAvatar } from "./UserBadges";
 import { UserFormDialog } from "./UserFormDialog";
 import styles from "./users.module.css";
@@ -40,12 +51,13 @@ export function UserDetailDrawer({
   userId: string | null;
   onClose: () => void;
 }) {
-  const detail = useUserDetail(userId);
+  const id = adminId(userId);
+  const detail = useUserDetail(id);
   const user = detail.data;
 
   return (
     <Drawer
-      open={Boolean(userId)}
+      open={Boolean(id)}
       title={user?.fullName ?? "Tài khoản"}
       subtitle={user?.email}
       leading={
@@ -76,7 +88,6 @@ export function UserDetailDrawer({
           }
         />
       ) : (
-        // Keyed so the role picker resets when another account opens.
         <UserDetailContent key={detail.data.id} user={detail.data} />
       )}
     </Drawer>
@@ -93,20 +104,34 @@ function UserDetailContent({ user }: { user: ManagedUserDetail }) {
   const locked = isSelf || isDeleted;
 
   const [editing, setEditing] = useState(false);
+  const [reason, setReason] = useState("");
   const [pending, setPending] = useState<PendingAction>(null);
   const [nextRole, setNextRole] = useState<UserRole>(user.role);
+  const [previousRole, setPreviousRole] = useState(user.role);
+  const [roleNotice, setRoleNotice] = useState("");
 
   const updateUser = useUpdateUser(user.id);
-  const changeRole = useChangeUserRole(user.id);
+  const changeRole = useChangeUserRole(user.id, user.role);
   const changeStatus = useChangeUserStatus(user.id);
   const revokeSessions = useRevokeUserSessions(user.id);
   const deleteUser = useDeleteUser(user.id);
   const restoreUser = useRestoreUser();
 
+  // A background refresh can invalidate an open confirmation before the user submits it.
+  if (previousRole !== user.role) {
+    setPreviousRole(user.role);
+    setNextRole(user.role);
+    if (pending === "role") setPending(null);
+    setRoleNotice(
+      `Vai trò đã thay đổi từ ${ROLE_LABELS[previousRole]} sang ${ROLE_LABELS[user.role]}.`,
+    );
+  }
+
   const open = (action: PendingAction) => {
     [changeRole, changeStatus, revokeSessions, deleteUser, restoreUser].forEach((mutation) =>
       mutation.reset(),
     );
+    setReason("");
     setPending(action);
   };
   const close = () => setPending(null);
@@ -123,6 +148,11 @@ function UserDetailContent({ user }: { user: ManagedUserDetail }) {
   return (
     <>
       {isSelf && <p className={styles.notice}>Đây là tài khoản của bạn.</p>}
+      {roleNotice && (
+        <p role="status" className={styles.notice}>
+          {roleNotice}
+        </p>
+      )}
       {isDeleted && <p className={styles.notice}>Đang ở thùng rác. Khôi phục để chỉnh sửa.</p>}
 
       <Highlights
@@ -186,6 +216,13 @@ function UserDetailContent({ user }: { user: ManagedUserDetail }) {
         </DrawerSection>
       )}
 
+      <DrawerSection title="Nhật ký">
+        <ButtonLink
+          to={`/admin/system/audit-log?service=identity&entityType=User&entityId=${user.id}`}
+        >
+          Xem lịch sử tài khoản
+        </ButtonLink>
+      </DrawerSection>
       <DrawerSection title="Thao tác">
         <div className={styles.actions}>
           {isDeleted ? (
@@ -289,8 +326,25 @@ function UserDetailContent({ user }: { user: ManagedUserDetail }) {
         pending={changeStatus.isPending}
         error={errorOf(changeStatus.error)}
         onClose={close}
-        onConfirm={() => changeStatus.mutate("Suspended", { onSuccess: close })}
-      />
+        onConfirm={() =>
+          changeStatus.mutate(
+            { status: "Suspended", reason: reason.trim() || undefined },
+            { onSuccess: close },
+          )
+        }
+      >
+        <label className={auditStyles.reason}>
+          Lý do khóa (không bắt buộc)
+          <textarea
+            value={reason}
+            rows={3}
+            maxLength={500}
+            disabled={changeStatus.isPending}
+            placeholder="Không nhập mật khẩu hoặc thông tin nhạy cảm"
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </label>
+      </ConfirmDialog>
       <ConfirmDialog
         open={pending === "activate"}
         title="Mở khoá tài khoản"
@@ -299,7 +353,7 @@ function UserDetailContent({ user }: { user: ManagedUserDetail }) {
         pending={changeStatus.isPending}
         error={errorOf(changeStatus.error)}
         onClose={close}
-        onConfirm={() => changeStatus.mutate("Active", { onSuccess: close })}
+        onConfirm={() => changeStatus.mutate({ status: "Active" }, { onSuccess: close })}
       />
       <ConfirmDialog
         open={pending === "revoke"}

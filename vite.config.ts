@@ -36,12 +36,14 @@ export default defineConfig(({ mode }) => {
           target,
           changeOrigin: true,
           xfwd: true,
+          ws: true,
         },
         "/content": {
           target,
           changeOrigin: true,
           xfwd: true,
         },
+        "/notification": { target, changeOrigin: true, xfwd: true, ws: true },
         "/payment": {
           target,
           changeOrigin: true,

@@ -1,3 +1,4 @@
+import { NotificationCenter } from "@/modules/notifications";
 import { createBrowserRouter, type RouteObject } from "react-router-dom";
 
 import App from "@/App";
@@ -89,6 +90,14 @@ export const router = createBrowserRouter(
               element: <CoursePreviewPage />,
             },
           ],
+        },
+        {
+          path: "/notifications/:notificationId?",
+          element: (
+            <RequireAuth roles={["User"]}>
+              <NotificationCenter />
+            </RequireAuth>
+          ),
         },
         ...authRoutes,
         ...adminRoutes,

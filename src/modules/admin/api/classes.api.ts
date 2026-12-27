@@ -37,6 +37,10 @@ export const classesApi = {
     (await httpClient.patch<ClassDetail>(`${classroomBase}/${id}`, payload)).data,
   changeStatus: async (id: string, status: ClassStatus) =>
     (await httpClient.patch<ClassDetail>(`${classroomBase}/${id}/status`, { status })).data,
+  pause: async (id: string) =>
+    (await httpClient.post<ClassDetail>(`${classroomBase}/${id}/pause`)).data,
+  resume: async (id: string) =>
+    (await httpClient.post<ClassDetail>(`${classroomBase}/${id}/resume`)).data,
   archive: async (id: string) =>
     (await httpClient.post<ClassDetail>(`${classroomBase}/${id}/archive`)).data,
   restore: async (id: string) =>

@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/modules/notifications";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCurrentUser, useLogout, useSessionStatus } from "@/modules/auth";
@@ -230,6 +231,7 @@ export const Navbar = () => {
             <IconMap size={17} aria-hidden="true" />
             <span>Bản đồ</span>
           </button>
+          <NotificationBell />
           {sessionStatus === "restoring" && !user ? (
             <div className={styles.authSkeleton} aria-hidden="true" />
           ) : !user ? (

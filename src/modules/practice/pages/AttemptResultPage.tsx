@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Eye, RotateCcw, Target } from "lucide-react";
 
 import notFoundImage from "@/assets/mascot/oy2-404.png";
@@ -25,14 +25,13 @@ import {
   type RowFilter,
 } from "../components/result/resultRows";
 import styles from "../components/result/Result.module.css";
+import { backLabel, backTarget } from "../components/exam-room/examRoomState";
 import { useRetakeAttempt } from "../hooks/usePracticeExamMutations";
 import { useAttempt, useAttemptResult, useAttemptReview } from "../hooks/usePracticeExamQueries";
 import type { RetakeScope } from "../types/practice-exam.types";
 import { buildAttemptGroups } from "../utils/attemptGroups";
 import { errorCodeOf, errorStatusOf, practiceExamError } from "../utils/practiceExamErrors";
 import { scoreCounts } from "../utils/scoreDisplay";
-
-const EXAM_SPACE = { to: "/practice/exam", label: "Về Luyện đề" };
 
 function StatusPage({
   image,
@@ -85,6 +84,10 @@ export function AttemptResultPage() {
   const { attemptId = "" } = useParams();
   useColorModeScope();
   const navigate = useNavigate();
+  const opener = backTarget(useLocation().state);
+  /** Assigned work goes back to its class; everything else to the practice space it came from. */
+  const fromClass = opener.startsWith("/my-classes/");
+  const home = { to: fromClass ? opener : "/practice/exam", label: backLabel(opener) };
   const result = useAttemptResult(attemptId);
   const review = useAttemptReview(attemptId);
   const notCompleted =
@@ -125,7 +128,7 @@ export function AttemptResultPage() {
       const attempt = pending.data;
       const continueTo =
         attempt && attempt.mode === "FullTest" && attempt.source.kind === "Test"
-          ? `/practice/tests/${attempt.source.id}/exam`
+          ? `/practice/tests/${attempt.source.id}/exam${attempt.assignmentId ? `?attemptId=${attempt.id}` : ""}`
           : `/practice/attempts/${attemptId}`;
       return (
         <StatusPage
@@ -133,10 +136,10 @@ export function AttemptResultPage() {
           title="Bài làm chưa được nộp"
           text="Bài này vẫn đang làm dở nên chưa có kết quả. Làm tiếp rồi nộp bài để xem điểm nhé."
         >
-          <ButtonLink to={continueTo} variant="primary">
+          <ButtonLink to={continueTo} state={{ from: opener }} variant="primary">
             Làm tiếp bài này
           </ButtonLink>
-          {backButton(EXAM_SPACE, "outline")}
+          {backButton(home, "outline")}
         </StatusPage>
       );
     }
@@ -151,7 +154,7 @@ export function AttemptResultPage() {
               : "Lượt làm bài này không tồn tại hoặc không thuộc tài khoản của bạn."
           }
         >
-          {backButton(EXAM_SPACE, "primary")}
+          {backButton(home, "primary")}
         </StatusPage>
       );
     }
@@ -168,12 +171,15 @@ export function AttemptResultPage() {
         >
           Thử lại
         </Button>
-        {backButton(EXAM_SPACE, "outline")}
+        {backButton(home, "outline")}
       </StatusPage>
     );
   }
 
-  const back = resultBackLink(data.source);
+  const back = fromClass ? home : resultBackLink(data.source);
+  // Assigned work is retaken from its assignment, which owns the limits and the deadline. Until the
+  // review says whose attempt this is, retakes stay hidden.
+  const canRetake = !fromClass && review.data?.assignmentId === null;
   const isFullTest = data.mode === "FullTest" && data.source.kind === "Test";
   const { wrong, skipped } = scoreCounts(data.score);
   const retakeScope = retake.isPending ? retake.variables?.scope : undefined;
@@ -225,33 +231,42 @@ export function AttemptResultPage() {
           <h1 title={title}>{title}</h1>
         </div>
         <div className={styles.topbarActions}>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={<RotateCcw size={16} aria-hidden="true" />}
-            onClick={redo}
-            disabled={retake.isPending}
-            aria-label={isFullTest ? "Làm lại đề" : "Làm lại bài"}
-          >
-            <span className={styles.wide}>
-              {retakeScope === "All" ? "Đang tạo bài…" : isFullTest ? "Làm lại đề" : "Làm lại bài"}
-            </span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={<Target size={16} aria-hidden="true" />}
-            onClick={() => startRetake("Wrong")}
-            disabled={retake.isPending || wrong + skipped === 0}
-            title={wrong + skipped === 0 ? "Không có câu sai hay bỏ qua" : undefined}
-            aria-label="Luyện lại câu sai"
-          >
-            <span className={styles.wide}>
-              {retakeScope === "Wrong" ? "Đang tạo bài…" : "Luyện lại câu sai"}
-            </span>
-          </Button>
+          {canRetake && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<RotateCcw size={16} aria-hidden="true" />}
+                onClick={redo}
+                disabled={retake.isPending}
+                aria-label={isFullTest ? "Làm lại đề" : "Làm lại bài"}
+              >
+                <span className={styles.wide}>
+                  {retakeScope === "All"
+                    ? "Đang tạo bài…"
+                    : isFullTest
+                      ? "Làm lại đề"
+                      : "Làm lại bài"}
+                </span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<Target size={16} aria-hidden="true" />}
+                onClick={() => startRetake("Wrong")}
+                disabled={retake.isPending || wrong + skipped === 0}
+                title={wrong + skipped === 0 ? "Không có câu sai hay bỏ qua" : undefined}
+                aria-label="Luyện lại câu sai"
+              >
+                <span className={styles.wide}>
+                  {retakeScope === "Wrong" ? "Đang tạo bài…" : "Luyện lại câu sai"}
+                </span>
+              </Button>
+            </>
+          )}
           <ButtonLink
             to={`/practice/attempts/${attemptId}/review`}
+            state={{ from: fromClass ? opener : null }}
             variant="primary"
             size="sm"
             icon={<Eye size={16} aria-hidden="true" />}

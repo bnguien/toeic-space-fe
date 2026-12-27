@@ -19,6 +19,11 @@ const key = "pbl26-review-synthetic-set";
 const question = (index: number) => ({
   id: `00000000-0000-4000-8000-${String(index + 10).padStart(12, "0")}`,
   part: "Part5",
+  section: "Reading",
+  version: 1,
+  orderIndex: index,
+  preferAiExplanation: false,
+  practiceSetIds: [],
   questionNumber: 101 + index,
   questionText: `Question preview ${index + 1}`,
   optionA: "Alpha",

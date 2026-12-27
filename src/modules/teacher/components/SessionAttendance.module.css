@@ -1,5 +1,7 @@
 .section {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
   margin-top: 1rem;
   color: #4c6275;
@@ -51,4 +53,38 @@
 }
 .error {
   color: #a45868;
+}
+
+/* Too narrow for the table: one block per student. The status dropdown is not portalled, so a
+   sideways-scrolling table would clip it. */
+@container (max-width: 559px) {
+  .table {
+    display: block;
+    min-width: 0;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tbody {
+    display: block;
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.35rem 0.65rem;
+    padding: 0.65rem;
+    border-bottom: 1px solid #edf1f4;
+  }
+  .table td {
+    grid-column: 2;
+    padding: 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+  .table td:first-child {
+    grid-column: 1;
+  }
+  .table td:empty {
+    display: none;
+  }
 }

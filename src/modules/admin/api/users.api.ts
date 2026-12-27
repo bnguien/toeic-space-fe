@@ -59,16 +59,20 @@ export const usersApi = {
       (await httpClient.put(`${base}/${id}`, payload)).data,
       "PUT admin/users/{id}",
     ),
-  changeRole: async (id: string, role: UserRole) =>
+  changeRole: async (id: string, role: UserRole, expectedRole: UserRole) =>
     parseResponse(
       managedUserDetailSchema,
-      (await httpClient.put(`${base}/${id}/role`, { role })).data,
+      (await httpClient.put(`${base}/${id}/role`, { role, expectedRole })).data,
       "PUT admin/users/{id}/role",
     ),
-  changeStatus: async (id: string, status: Exclude<ManagedUserStatus, "Inactive">) =>
+  changeStatus: async (
+    id: string,
+    status: Exclude<ManagedUserStatus, "Inactive">,
+    reason?: string,
+  ) =>
     parseResponse(
       managedUserDetailSchema,
-      (await httpClient.put(`${base}/${id}/status`, { status })).data,
+      (await httpClient.put(`${base}/${id}/status`, { status, reason })).data,
       "PUT admin/users/{id}/status",
     ),
   revokeSessions: async (id: string) => {

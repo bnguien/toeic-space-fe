@@ -120,7 +120,7 @@ async function renderSchedules(server, schedules = []) {
     );
   });
   await flush();
-  return { root, schedulesApi };
+  return { client, root, schedulesApi };
 }
 
 test("recurring schedule creation previews all selected recurrence inputs before saving", async () => {
@@ -215,39 +215,29 @@ test("recurring schedule update previews with expected version and defers save u
   }
 });
 
-test("session generation previews the full selected date range before invoking generation", async () => {
+test("saving a recurring schedule refreshes sessions and needs no manual generation", async () => {
   const { dom, server } = await harness();
   try {
-    const { root, schedulesApi } = await renderSchedules(server);
-    let previews = 0;
-    let generations = 0;
-    schedulesApi.previewGenerate = async (_classId, input) => {
-      previews += 1;
-      assert.deepEqual(input, { from: "2027-01-01", to: "2027-03-31" });
-      return { affectedStudentCount: 5, conflictCount: 8, details: null };
-    };
-    schedulesApi.generate = async () => {
-      generations += 1;
-      return { affected: [], skipped: [] };
-    };
-    await click(
+    const { root, schedulesApi, client } = await renderSchedules(server);
+    const find = (text) =>
       [...globalThis.document.querySelectorAll("button")].find((node) =>
-        node.textContent.includes("Sinh buổi học tự động"),
-      ),
-      "open generation form",
-    );
-    const submit = () => globalThis.document.querySelector('button[form="generate-form"]');
-    await click(submit(), "preview session generation");
-    assert.ok(globalThis.document.body.textContent.includes("Cảnh báo trùng lịch học viên"));
-    assert.equal(generations, 0);
+        node.textContent.includes(text),
+      );
+    assert.equal(find("Sinh buổi học tự động"), undefined);
+    client.setQueryData(["admin", "class-sessions", "list"], []);
+    schedulesApi.previewCreate = async () => ({
+      affectedStudentCount: 0,
+      conflictCount: 0,
+      details: null,
+    });
+    schedulesApi.create = async () => fixture;
+    await click(find("Thêm lịch định kỳ"), "open recurring schedule form");
     await click(
-      [...globalThis.document.querySelectorAll("button")].find((node) =>
-        node.textContent.includes("Vẫn lưu lịch"),
-      ),
-      "generate despite warning",
+      globalThis.document.querySelector('button[form="schedule-form"]'),
+      "save recurring schedule",
     );
-    assert.equal(previews, 1);
-    assert.equal(generations, 1);
+    assert.equal(globalThis.document.querySelector("#schedule-form"), null);
+    assert.equal(client.getQueryState(["admin", "class-sessions", "list"]).isInvalidated, true);
     act(() => root.unmount());
   } finally {
     await server.close();

@@ -80,6 +80,8 @@ export function useClassActions() {
         classesApi.changeStatus(id, status),
       onSuccess: refresh,
     }),
+    pause: useMutation({ mutationFn: classesApi.pause, onSuccess: refresh }),
+    resume: useMutation({ mutationFn: classesApi.resume, onSuccess: refresh }),
     archive: useMutation({ mutationFn: classesApi.archive, onSuccess: refresh }),
     restore: useMutation({ mutationFn: classesApi.restore, onSuccess: refresh }),
     remove: useMutation({ mutationFn: classesApi.remove, onSuccess: refresh }),

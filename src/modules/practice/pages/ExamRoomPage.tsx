@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 
 import errorMascot from "@/assets/mascot/oy2-error.png";
@@ -12,13 +12,14 @@ import { ExamDialog } from "../components/exam-room/ExamDialog";
 import { ExamIntro } from "../components/exam-room/ExamIntro";
 import { ExamRunner } from "../components/exam-room/ExamRunner";
 import {
+  backLabel,
   backTarget,
   readPosition,
   remainingAtResponse,
 } from "../components/exam-room/examRoomState";
 import styles from "../components/exam-room/ExamRoom.module.css";
 import { usePracticePrefs } from "../hooks/usePracticePrefs";
-import { useActiveTestAttempt, useTest } from "../hooks/usePracticeExamQueries";
+import { useActiveTestAttempt, useAttempt, useTest } from "../hooks/usePracticeExamQueries";
 import { useStartTestAttempt } from "../hooks/usePracticeExamMutations";
 import { enterFullscreen, exitFullscreen } from "../hooks/useFullscreen";
 import type { Attempt } from "../types/practice-exam.types";
@@ -89,7 +90,7 @@ function ErrorCard({
             variant="primary"
             icon={<ArrowLeft size={16} aria-hidden="true" />}
           >
-            Về Luyện đề
+            {backLabel(backTo)}
           </ButtonLink>
         </div>
       </section>
@@ -113,6 +114,10 @@ export function ExamRoomPage() {
     restart: Boolean((location.state as { restart?: unknown } | null)?.restart),
     backTo: backTarget(location.state),
   }));
+  const [searchParams] = useSearchParams();
+  /** Attempt a class assignment already started; the independent start endpoint is never used for it. */
+  const assignedAttemptId = searchParams.get("attemptId");
+  const assigned = useAttempt(assignedAttemptId ?? undefined);
   const test = useTest(testId);
   const active = useActiveTestAttempt(testId);
   const start = useStartTestAttempt();
@@ -131,6 +136,14 @@ export function ExamRoomPage() {
       navigate(location.pathname, { replace: true, state: { from: entry.backTo } });
     }
   }, [location.state, location.pathname, navigate, entry.backTo]);
+
+  useEffect(() => {
+    if (assigned.data?.status === "Completed")
+      navigate(`/practice/attempts/${assigned.data.id}/result`, {
+        replace: true,
+        state: { from: entry.backTo },
+      });
+  }, [assigned.data, navigate, entry.backTo]);
 
   useEffect(() => setExamVolume(volume), [volume]);
   // Leaving the room: silence and leave fullscreen.
@@ -173,7 +186,42 @@ export function ExamRoomPage() {
   };
 
   let content: ReactNode;
-  if (attempt) {
+  if (assignedAttemptId) {
+    if (assigned.isPending || assigned.data?.status === "Completed") {
+      content = <Waiting label="Đang mở bài làm…" />;
+    } else if (assigned.isError || !assigned.data) {
+      content = (
+        <ErrorCard
+          title="Không mở được bài làm"
+          message={practiceExamError(
+            assigned.error,
+            "Bài làm không còn hiệu lực hoặc không thuộc tài khoản này.",
+          )}
+          backTo={entry.backTo}
+          onRetry={() => void assigned.refetch()}
+        />
+      );
+    } else if (assigned.data.status === "InProgress") {
+      content = (
+        <ExamRunner
+          key={assigned.data.id}
+          attempt={assigned.data}
+          title={assigned.data.source.title || title}
+          backTo={entry.backTo}
+          volume={volume}
+          onVolume={setVolume}
+        />
+      );
+    } else {
+      content = (
+        <ErrorCard
+          title="Bài làm đã kết thúc"
+          message="Bài làm này không còn tiếp tục được. Hãy quay lại bài tập để kiểm tra số lượt còn lại."
+          backTo={entry.backTo}
+        />
+      );
+    }
+  } else if (attempt) {
     content = (
       <ExamRunner
         key={attempt.id}

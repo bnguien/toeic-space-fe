@@ -1,5 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
-
 import { mediaUrls, RichText } from "@/shared/components/RichText";
 import {
   QuestionOptions,
@@ -11,7 +9,7 @@ import {
   QuestionMedia,
 } from "@/shared/components/QuestionContent";
 
-import { examBankApi } from "../../api/exam-bank.api";
+import { usePassageDetail, useQuestionDetail } from "../../hooks/useExamBank";
 import { BankStatus } from "./BankControls";
 import { DIFFICULTY_LABELS, questionPrompt, STATUS_LABELS } from "./bank.constants";
 import styles from "./ExamBrowser.module.css";
@@ -46,18 +44,9 @@ export function QuestionPreview({
   part: number;
   onSelect: (id: string) => void;
 }) {
-  const detail = useQuery({
-    queryKey: ["exam-bank", "question", id],
-    queryFn: ({ signal }) => examBankApi.question(id, signal),
-    retry: false,
-  });
+  const detail = useQuestionDetail(id);
   const passageId = detail.data?.passageId;
-  const passage = useQuery({
-    queryKey: ["exam-bank", "passage", passageId],
-    queryFn: ({ signal }) => examBankApi.passage(passageId!, signal),
-    enabled: Boolean(passageId),
-    retry: false,
-  });
+  const passage = usePassageDetail(passageId);
   const sourceQuestions = passage.data?.questions ?? [];
   const blankLabel = blankLabels(
     sourceQuestions,

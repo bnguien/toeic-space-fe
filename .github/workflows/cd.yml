@@ -1,0 +1,70 @@
+name: TOEICSpace Frontend CD
+
+# Merge into main -> CI -> production VPS. Publishes the exact bundle CI built as a new release and switches to it
+# atomically. Runbook: deploy/vps/README.md in the backend repository.
+on:
+  push:
+    branches: ["main"]
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to production
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://toeicspace.dpdns.org
+    concurrency:
+      group: production-frontend
+      cancel-in-progress: false
+
+    steps:
+      - name: Download the bundle built by CI
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-artifact
+          path: dist
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.MAIN_VPS_SSH_KEY }}
+          HOST_KEY: ${{ secrets.MAIN_VPS_HOST_KEY }}
+          VPS_HOST: ${{ secrets.MAIN_VPS_HOST }}
+          VPS_USER: ${{ secrets.MAIN_VPS_USER }}
+        run: |
+          for name in SSH_KEY HOST_KEY VPS_HOST VPS_USER; do
+            [[ -n "${!name}" ]] || { echo "::error::Secret MAIN_VPS_${name#VPS_} is not configured"; exit 1; }
+          done
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          printf '%s\n' "$HOST_KEY" | tr -d '\r' > ~/.ssh/known_hosts
+          printf 'Host production\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' \
+            "$VPS_HOST" "$VPS_USER" > ~/.ssh/config
+
+      - name: Upload bundle
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          tar -czf - -C dist . | ssh production "cat > /opt/toeicspace-main/incoming/fe-dist-${GITHUB_SHA::7}.tar.gz"
+
+      - name: Publish release
+        run: ssh production "/opt/toeicspace-main/deploy-frontend.sh $GITHUB_SHA"
+
+      - name: Verify the site
+        run: |
+          ssh production "curl -skf -o /dev/null --max-time 15 --resolve toeicspace.dpdns.org:443:127.0.0.1 https://toeicspace.dpdns.org/"
+
+      - name: Remove SSH credentials
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config

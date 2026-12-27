@@ -120,6 +120,11 @@ export const createUserResponseSchema = z.object({
 /* Assessment: /assessment/api/v1 */
 
 const contentStatus = z.enum(["Draft", "Active", "Archived"]);
+const toeicPart = z.enum(["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7"]);
+
+export const examCategoriesSchema = z.array(
+  z.object({ category: z.string(), testCount: z.number().int(), years: z.array(z.number().int()) }),
+);
 
 export const examSchema = z.object({
   id: z.string().uuid(),
@@ -132,6 +137,8 @@ export const examSchema = z.object({
   durationMinutes: z.number().int(),
   totalListeningQuestions: z.number().int(),
   totalReadingQuestions: z.number().int(),
+  audioUrl: optional(z.string()),
+  isActive: z.boolean(),
   status: contentStatus,
   createdAt: isoDate,
 });
@@ -139,6 +146,8 @@ export const examSchema = z.object({
 export const examDetailSchema = examSchema.extend({
   passageCount: z.number().int(),
   questionCount: z.number().int(),
+  listeningQuestionCount: z.number().int(),
+  readingQuestionCount: z.number().int(),
   parts: z.array(
     z.object({
       part: z.string(),
@@ -153,7 +162,10 @@ export const questionSchema = z.object({
   id: z.string().uuid(),
   testId: optional(z.string().uuid()),
   passageId: optional(z.string().uuid()),
-  part: z.string(),
+  part: toeicPart,
+  section: z.enum(["Listening", "Reading"]),
+  version: z.number().int().positive(),
+  orderIndex: z.number().int(),
   questionNumber: optional(z.number().int()),
   questionText: optional(z.string()),
   audioUrl: optional(z.string()),
@@ -162,25 +174,39 @@ export const questionSchema = z.object({
   optionB: z.string(),
   optionC: z.string(),
   optionD: optional(z.string()),
-  difficultyLevel: z.string(),
+  difficultyLevel: z.enum(["VeryEasy", "Easy", "Medium", "Hard", "VeryHard"]),
   topic: optional(z.string()),
   status: contentStatus,
 });
 
 export const questionDetailSchema = questionSchema.extend({
-  correctAnswer: z.string(),
+  correctAnswer: z.enum(["A", "B", "C", "D"]),
+  preferAiExplanation: z.boolean(),
+  practiceSetIds: z.array(z.string().uuid()),
   explanation: optional(z.string()),
   transcript: optional(z.string()),
   transcriptTranslation: optional(z.string()),
 });
 
-export const passageSchema = z.object({
+const passageFields = z.object({
+  id: z.string().uuid(),
+  testId: optional(z.string().uuid()),
+  part: toeicPart,
+  passageType: optional(z.string()),
+  orderIndex: z.number().int(),
   title: optional(z.string()),
   content: optional(z.string()),
   contentTranslation: optional(z.string()),
   audioUrl: optional(z.string()),
   imageUrl: optional(z.string()),
   transcript: optional(z.string()),
+});
+
+export const passageItemSchema = passageFields.extend({
+  questionCount: z.number().int(),
+});
+
+export const passageSchema = passageFields.extend({
   questions: z.array(questionSchema),
 });
 

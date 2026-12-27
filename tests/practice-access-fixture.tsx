@@ -15,6 +15,11 @@ export function mountPracticeFixture() {
   const questions = [1, 2, 3].map((number) => ({
     id: `00000000-0000-4000-8000-00000000001${number}`,
     part: "Part5",
+    section: "Reading",
+    version: 1,
+    orderIndex: number,
+    preferAiExplanation: false,
+    practiceSetIds: [],
     questionNumber: number,
     questionText: `Protected question ${number}`,
     optionA: "Alpha",

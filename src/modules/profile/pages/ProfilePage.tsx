@@ -10,6 +10,7 @@ import { Footer } from "@/modules/landing";
 import { ProfileForm } from "../components/ProfileForm";
 import { ProfileInfoCard } from "../components/ProfileInfoCard";
 import { ProfileSkeleton } from "../components/ProfileSkeleton";
+import { TeacherApplicationCard } from "../components/TeacherApplicationCard";
 import { ProfileToast, type ToastItem } from "../components/ProfileToast";
 import { useAvatarUpload } from "../hooks/useAvatarUpload";
 import { useProfile } from "../hooks/useProfile";
@@ -130,6 +131,13 @@ export function ProfilePage() {
                 onSave={handleSaveProfile}
               />
             </div>
+            {(authUser?.role === "User" || authUser?.role === "Teacher") && (
+              <TeacherApplicationCard
+                key={authUser.id}
+                userId={authUser.id}
+                teacher={authUser.role === "Teacher"}
+              />
+            )}
           </>
         )}
       </main>

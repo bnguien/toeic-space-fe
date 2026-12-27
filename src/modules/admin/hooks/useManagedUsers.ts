@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 
 import { useCurrentUser, type UserRole } from "@/modules/auth";
 import { usersApi } from "../api/users.api";
@@ -55,11 +56,25 @@ const useUserMutation = <TArgs, TResult>(mutationFn: (args: TArgs) => Promise<TR
 
   return useMutation({
     mutationFn,
+    onError: (error) => {
+      if (isAxiosError(error) && error.response?.data?.code === "USER_CONCURRENT_UPDATE") {
+        void queryClient.invalidateQueries({ queryKey: userKeys.all });
+        void queryClient.invalidateQueries({ queryKey: ["admin", "teacher-directory"] });
+        void queryClient.invalidateQueries({ queryKey: ["admin", "teacher-applications"] });
+      }
+    },
     onSuccess: (result) => {
       if (isDetail(result)) {
         queryClient.setQueryData(userKeys.detail(result.id), result);
       }
-      return queryClient.invalidateQueries({ queryKey: userKeys.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: userKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "audit-logs"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "audit-names"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "teacher-directory"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "teacher-applications"] }),
+        queryClient.invalidateQueries({ queryKey: ["classes", "teachers"] }),
+      ]);
     },
   });
 };
@@ -73,12 +88,12 @@ export const useCreateUser = () =>
 export const useUpdateUser = (id: string) =>
   useUserMutation((payload: UpdateUserPayload) => usersApi.update(id, payload));
 
-export const useChangeUserRole = (id: string) =>
-  useUserMutation((role: UserRole) => usersApi.changeRole(id, role));
+export const useChangeUserRole = (id: string, expectedRole: UserRole) =>
+  useUserMutation((role: UserRole) => usersApi.changeRole(id, role, expectedRole));
 
 export const useChangeUserStatus = (id: string) =>
-  useUserMutation((status: Exclude<ManagedUserStatus, "Inactive">) =>
-    usersApi.changeStatus(id, status),
+  useUserMutation((input: { status: Exclude<ManagedUserStatus, "Inactive">; reason?: string }) =>
+    usersApi.changeStatus(id, input.status, input.reason),
   );
 
 export const useRevokeUserSessions = (id: string) =>

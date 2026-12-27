@@ -85,7 +85,11 @@ export function PracticeWorkspacePage({ reviewOnly = false }: PracticeWorkspaceP
   // A running mock exam belongs to the exam room (timer, audio rules).
   if (!reviewOnly && attempt.mode === "FullTest" && attempt.status === "InProgress") {
     const testId = attempt.testId ?? attempt.source.id;
-    return <Navigate to={`/practice/tests/${testId}/exam`} replace state={{ from: nav.from }} />;
+    // Assigned work keeps its attempt: the room must not start an independent one.
+    const query = attempt.assignmentId ? `?attemptId=${attempt.id}` : "";
+    return (
+      <Navigate to={`/practice/tests/${testId}/exam${query}`} replace state={{ from: nav.from }} />
+    );
   }
 
   return (

@@ -43,6 +43,7 @@ export function TrendChart({
   series,
   unit,
   height = 168,
+  max: fixedMax,
   label,
 }: {
   labels: string[];
@@ -51,12 +52,15 @@ export function TrendChart({
   series: TrendSeries[];
   unit: string;
   height?: number;
+  /** Fixed top of the value axis, e.g. 100 for percentages. Omit to fit the data. */
+  max?: number;
   label: string;
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const count = labels.length;
-  const max = Math.max(0, ...series.flatMap((item) => item.values));
-  const { top, ticks } = valueScale(max);
+  const { top, ticks } = fixedMax
+    ? { top: fixedMax, ticks: [0, 1, 2, 3, 4].map((part) => (fixedMax * part) / 4) }
+    : valueScale(Math.max(0, ...series.flatMap((item) => item.values)));
   const x = (index: number) => (count > 1 ? (index / (count - 1)) * 100 : 50);
   const y = (value: number) => 100 - (value / top) * 100;
   // At most about eight axis labels, always including the last point.

@@ -20,6 +20,11 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
     children: [
       { key: "teachers-overview", label: "Tổng quan", path: "/admin/teachers" },
       { key: "teachers-list", label: "Danh sách giáo viên", path: "/admin/teachers/list" },
+      {
+        key: "teachers-schedule",
+        label: "Lịch dạy giáo viên",
+        path: "/admin/teachers/schedule",
+      },
       { key: "teachers-activities", label: "Hoạt động", path: "/admin/teachers/activities" },
       {
         key: "teachers-approval",
@@ -62,6 +67,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
     children: [
       { key: "classes-overview", label: "Tổng quan", path: "/admin/classes" },
       { key: "classes-list", label: "Danh sách lớp học", path: "/admin/classes/list" },
+      { key: "classes-reports", label: "Báo cáo học tập", path: "/admin/classes/reports" },
       { key: "classes-facilities", label: "Cơ sở & Phòng học", path: "/admin/classes/facilities" },
       { key: "classes-lifecycle", label: "Lưu trữ & đã xóa", path: "/admin/classes/lifecycle" },
     ],
@@ -73,6 +79,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
     children: [
       { key: "exams-overview", label: "Tổng quan", path: "/admin/exams" },
       { key: "exams-list", label: "Đề thi", path: "/admin/exams/list" },
+      { key: "exams-passages", label: "Nhóm câu (Passage)", path: "/admin/exams/passages" },
       { key: "exams-part-1", label: "Part 1 (Mô tả hình ảnh)", path: "/admin/exams/part-1" },
       { key: "exams-part-2", label: "Part 2 (Hỏi - Đáp)", path: "/admin/exams/part-2" },
       { key: "exams-part-3", label: "Part 3 (Hội thoại ngắn)", path: "/admin/exams/part-3" },

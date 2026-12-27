@@ -1,4 +1,5 @@
-import { FileText, Library, ListChecks } from "lucide-react";
+import { FileText, History, Library, ListChecks } from "lucide-react";
+import { bankAuditPath } from "../utils/audit";
 import { useNavigate } from "react-router-dom";
 
 import mascot from "@/assets/mascot/oy2-focus.png";
@@ -99,6 +100,9 @@ export const AdminExamBankPage = () => {
               </ButtonLink>
               <ButtonLink to="/admin/exams/list" icon={<FileText size={15} />}>
                 Đề thi
+              </ButtonLink>
+              <ButtonLink to={bankAuditPath()} icon={<History size={15} />}>
+                Nhật ký
               </ButtonLink>
             </>
           }

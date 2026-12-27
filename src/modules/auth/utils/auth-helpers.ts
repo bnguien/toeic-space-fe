@@ -43,6 +43,9 @@ export function getLoginErrorCode(error: unknown): string | null {
 }
 
 export function getRegisterErrorMessage(error: unknown): string {
+  if (isAxiosError(error) && error.response?.data?.code === "registration_closed") {
+    return "Hệ thống đang tạm ngừng đăng ký tài khoản bằng email.";
+  }
   if (!isAxiosError(error)) {
     return "Không thể đăng ký tài khoản lúc này. Vui lòng thử lại.";
   }

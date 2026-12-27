@@ -137,14 +137,15 @@ async function renderSessions({ server, classStatus, sessions }) {
         createElement(TeacherClassSessions, {
           classId,
           classStatus,
-          defaultRoomId: null,
+          selectedId: null,
+          onSelectedChange: () => {},
         }),
       ),
     );
   });
   await waitFor(
     () => globalThis.document.body.textContent.includes("Buổi học thử"),
-    "session cards did not render",
+    "sessions did not render",
   );
   return root;
 }
@@ -175,16 +176,12 @@ test("teacher session actions keep Chi tiết visible and put allowed actions in
     );
     assert.ok(detailButton, "Chi tiết should stay visible");
 
-    const cards = [...globalThis.document.querySelectorAll("[data-session-card]")];
-    assert.equal(cards.length, 3, "teacher view should render one card per session");
-    assert.equal(
-      globalThis.document.querySelector("thead"),
-      null,
-      "teacher view should not repeat the teacher column",
-    );
+    // The LMS learning room lists sessions as a table.
+    const rows = [...globalThis.document.querySelectorAll("tbody tr")];
+    assert.equal(rows.length, 3, "teacher view should render one row per session");
     assert.ok(
       !globalThis.document.body.textContent.includes("Giáo viên"),
-      "teacher cards should not show a teacher column",
+      "teacher rows should not show a teacher column",
     );
 
     const triggers = globalThis.document.querySelectorAll(
@@ -193,12 +190,12 @@ test("teacher session actions keep Chi tiết visible and put allowed actions in
     assert.equal(triggers.length, 1, "only actions allowed for this teacher are rendered");
 
     assert.ok(
-      cards.every(
-        (card) =>
-          card.querySelector('button[aria-label^="Thao tác buổi học"]') ||
-          card.querySelector('span[aria-hidden="true"]'),
+      rows.every(
+        (row) =>
+          row.querySelector('button[aria-label^="Thao tác buổi học"]') ||
+          row.querySelector('span[aria-hidden="true"]'),
       ),
-      "cards without a menu should keep the action slot aligned",
+      "rows without a menu should keep the action slot aligned",
     );
 
     await click(triggers[0], "open session actions");

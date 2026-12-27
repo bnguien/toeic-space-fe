@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 
 /** Keys that open a detail drawer; changing them must not reset the page. */
-const DETAIL_KEYS = new Set(["user", "exam", "question"]);
+const DETAIL_KEYS = new Set(["user", "exam", "question", "passage"]);
 
 /**
  * List state kept in the URL (search, filters, page, open detail), so a view can be shared,

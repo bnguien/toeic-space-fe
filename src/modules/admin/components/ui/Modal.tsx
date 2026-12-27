@@ -13,6 +13,8 @@ interface ModalProps {
   open: boolean;
   title: string;
   wide?: boolean;
+  /** Max width in px for content that needs more room than `wide` (e.g. two-column forms). */
+  width?: number;
   description?: ReactNode;
   /** While true the modal cannot be dismissed, so a pending request is not orphaned. */
   busy?: boolean;
@@ -26,6 +28,7 @@ export function Modal({
   open,
   title,
   wide = false,
+  width,
   description,
   busy = false,
   onClose,
@@ -67,9 +70,12 @@ export function Modal({
       ref={ref}
       className={styles.modal}
       data-wide={wide || undefined}
+      style={width ? { width: `min(${width}px, calc(100vw - 32px))` } : undefined}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
+        // Escape should only close the top dialog when a form is opened from a drawer.
+        event.stopPropagation();
         event.preventDefault();
         if (!busy) onClose();
       }}

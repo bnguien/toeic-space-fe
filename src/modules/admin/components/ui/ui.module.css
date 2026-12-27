@@ -803,6 +803,7 @@
 
 .pages {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -1259,6 +1260,14 @@
   }
 }
 
+/* Leave room to scroll the actions into view beside wide name and email cells. */
+@media (max-width: 540px) {
+  .table th:first-child,
+  .table td:first-child {
+    position: static;
+  }
+}
+
 @media (max-width: 767px) {
   .drawerBody {
     padding: 16px;
@@ -1274,4 +1283,10 @@
   .skeleton {
     animation: none;
   }
+}
+
+/* Full-width divider row inside a table (e.g. "today" marker) */
+.dividerRow td {
+  padding: 6px 12px;
+  border-bottom: 0;
 }

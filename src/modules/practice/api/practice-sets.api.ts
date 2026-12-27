@@ -25,7 +25,10 @@ const detailSchema = setSchema.extend({
   createdAt: z.string(),
   items: z.array(z.object({ questionId: z.string().uuid(), orderIndex: z.number().int() })),
 });
-const contentQuestion = questionDetailSchema;
+// ContentQuestionDto omits bank metadata and may withhold the answer key.
+const contentQuestion = questionDetailSchema
+  .omit({ testId: true, version: true, preferAiExplanation: true, practiceSetIds: true })
+  .extend({ correctAnswer: nullable(questionDetailSchema.shape.correctAnswer) });
 const contentSchema = z.object({
   id: z.string().uuid(),
   questionCount: z.number().int(),
@@ -35,8 +38,7 @@ const contentSchema = z.object({
       part: z.string(),
       standaloneQuestions: z.array(contentQuestion),
       passages: z.array(
-        passageSchema.extend({
-          id: z.string().uuid(),
+        passageSchema.omit({ testId: true }).extend({
           questions: z.array(contentQuestion),
         }),
       ),
