@@ -1,10 +1,9 @@
-import { LEGAL_INFO, type LegalInfoItem, type LegalInfoKey } from "../utils/legalInfo";
+import { LEGAL_INFO, type LegalInfoKey } from "../utils/legalInfo";
 import styles from "./LegalPage.module.css";
 
-/** A fact from LEGAL_INFO, or a dashed "[label]" box while the team has not decided it. */
+/** A fact from LEGAL_INFO; the support email is a mail link. */
 export function LegalValue({ name }: { name: LegalInfoKey }) {
-  const { label, value }: LegalInfoItem = LEGAL_INFO[name];
-  if (value === null) return <span className={styles.pending}>[{label}]</span>;
+  const value = LEGAL_INFO[name];
   if (name === "supportEmail")
     return (
       <a className={styles.textLink} href={`mailto:${value}`}>
