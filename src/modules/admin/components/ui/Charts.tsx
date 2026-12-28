@@ -551,7 +551,9 @@ export function BarChart({
                   )}
                   {index === peak && (
                     <em className={styles.rowValue} style={{ left: `${size(totals[index])}%` }}>
-                      {withUnit(totals[index], unit)}
+                      {totals[index] >= 1e6
+                        ? formatCompact(totals[index])
+                        : withUnit(totals[index], unit)}
                     </em>
                   )}
                 </div>
