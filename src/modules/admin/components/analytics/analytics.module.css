@@ -1,0 +1,62 @@
+.tiles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 18px 20px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+}
+.tileLabel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ui-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tileLabel svg {
+  color: var(--theme-strong);
+}
+.tile strong {
+  overflow-wrap: anywhere;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.tile small {
+  color: var(--ui-muted);
+  font-size: 12.5px;
+}
+.tile small[data-direction="up"] {
+  color: var(--ui-green);
+}
+.tile small[data-direction="down"] {
+  color: var(--ui-rose);
+}
+.skeleton {
+  display: inline-block;
+  width: 88px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--ui-line);
+}
+.body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.body[aria-busy="true"] {
+  opacity: 0.65;
+}
+.note {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 12.5px;
+}

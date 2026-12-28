@@ -96,7 +96,6 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
     children: [
       { key: "revenue-overview", label: "Tổng quan", path: "/admin/revenue" },
       { key: "revenue-orders", label: "Đơn hàng", path: "/admin/revenue/orders" },
-      { key: "revenue-premium", label: "Premium", path: "/admin/revenue/premium" },
       { key: "revenue-courses", label: "Khóa học", path: "/admin/revenue/courses" },
       { key: "revenue-transactions", label: "Giao dịch", path: "/admin/revenue/transactions" },
       { key: "revenue-stats", label: "Thống kê doanh thu", path: "/admin/revenue/stats" },
@@ -132,13 +131,17 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
       { key: "system-admins", label: "Admin", path: "/admin/system/admins" },
       { key: "system-roles", label: "Roles & Permissions", path: "/admin/system/roles" },
       { key: "system-notifications", label: "Thông báo", path: "/admin/system/notifications" },
-      { key: "system-toeic-config", label: "Cấu hình TOEIC", path: "/admin/system/toeic-config" },
+      { key: "system-toeic-config", label: "Chuẩn đề TOEIC", path: "/admin/system/toeic-config" },
       {
         key: "system-content-config",
-        label: "Cấu hình nội dung",
+        label: "Kho nội dung",
         path: "/admin/system/content-config",
       },
-      { key: "system-error-reports", label: "Báo cáo lỗi", path: "/admin/system/error-reports" },
+      {
+        key: "system-error-reports",
+        label: "Vấn đề cần xử lý",
+        path: "/admin/system/error-reports",
+      },
       { key: "system-audit-log", label: "Audit Log", path: "/admin/system/audit-log" },
       { key: "system-config", label: "Cấu hình hệ thống", path: "/admin/system/config" },
     ],
