@@ -7,6 +7,7 @@ import mascotError from "@/assets/mascot/oy2-error.png";
 import { useCurrentUser } from "@/modules/auth";
 import { Footer } from "@/modules/landing";
 
+import { PrivacyLinksCard } from "../components/PrivacyLinksCard";
 import { ProfileForm } from "../components/ProfileForm";
 import { ProfileInfoCard } from "../components/ProfileInfoCard";
 import { ProfileSkeleton } from "../components/ProfileSkeleton";
@@ -138,6 +139,7 @@ export function ProfilePage() {
                 teacher={authUser.role === "Teacher"}
               />
             )}
+            <PrivacyLinksCard />
           </>
         )}
       </main>

@@ -6,6 +6,7 @@ import { adminRoutes } from "@/modules/admin";
 import { authRoutes } from "@/modules/auth";
 import { dictationRoutes } from "@/modules/dictation";
 import { grammarRoutes } from "@/modules/grammar";
+import { legalRoutes } from "@/modules/legal";
 import { newsRoutes } from "@/modules/news";
 import { practiceRoutes } from "@/modules/practice";
 import { profileRoutes } from "@/modules/profile";
@@ -103,6 +104,7 @@ export const router = createBrowserRouter(
         ...adminRoutes,
         ...teacherRoutes,
         ...profileRoutes,
+        ...legalRoutes,
         ...studentRoutes,
         ...vocabularyRoutes,
         ...newsRoutes,

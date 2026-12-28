@@ -4,6 +4,7 @@ import { BackToTop } from "@/shared/components/BackToTop/BackToTop";
 import { DocumentTitleReset } from "@/shared/components/DocumentTitle/DocumentTitleReset";
 import { ToastViewport } from "@/shared/components/ui";
 import { isAppRouteHandle } from "@/shared/types/route-handle.types";
+import { isOpenedFromApp } from "@/shared/utils/app-origin";
 import { Navbar, SiteMapHost } from "@/modules/landing";
 import { SelectionLookupProvider } from "@/modules/vocabulary";
 
@@ -13,8 +14,11 @@ export const RootLayout = () => {
   const isAdminRoute =
     location.pathname.startsWith("/admin") && location.pathname !== "/admin/login";
   const isTeacherRoute = location.pathname.startsWith("/teacher");
+  const fromApp = isOpenedFromApp(location.search);
   const isBare = matches.some(
-    (match) => isAppRouteHandle(match.handle) && match.handle.chrome === "bare",
+    ({ handle }) =>
+      isAppRouteHandle(handle) &&
+      (handle.chrome === "bare" || (handle.chrome === "bare-in-app" && fromApp)),
   );
 
   return (
