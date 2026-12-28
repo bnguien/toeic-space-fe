@@ -124,12 +124,12 @@ export const Footer = ({ onNavClick }: FooterProps) => {
           </div>
 
           <div className={styles.legalLinks}>
-            <a href="#terms" className={styles.legalLink}>
-              Điều khoản dịch vụ
-            </a>
-            <a href="#privacy" className={styles.legalLink}>
+            <Link to="/terms" className={styles.legalLink}>
+              Điều khoản sử dụng
+            </Link>
+            <Link to="/privacy" className={styles.legalLink}>
               Chính sách bảo mật
-            </a>
+            </Link>
           </div>
         </div>
       </div>

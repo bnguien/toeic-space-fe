@@ -10,7 +10,6 @@ import { AdminExamsListPage } from "./pages/AdminExamsListPage";
 import { AdminPassagesPage } from "./pages/AdminPassagesPage";
 import { AdminPartQuestionsPage } from "./pages/AdminPartQuestionsPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
-import { AdminSectionPage } from "./pages/AdminSectionPage";
 import { TeacherScheduleAdminPage } from "./pages/TeacherScheduleAdminPage";
 import { ClassReportsPage } from "./pages/ClassReportsPage";
 import { ClassesPage } from "./pages/ClassesPage";
@@ -121,27 +120,27 @@ export const adminRoutes: RouteObject[] = [
       })),
 
       /* Đơn hàng & Doanh thu */
-      { path: "revenue", element: <AdminSectionPage /> },
-      { path: "revenue/orders", element: <AdminSectionPage /> },
-      { path: "revenue/premium", element: <AdminSectionPage /> },
-      { path: "revenue/courses", element: <AdminSectionPage /> },
-      { path: "revenue/transactions", element: <AdminSectionPage /> },
-      { path: "revenue/stats", element: <AdminSectionPage /> },
+      { path: "revenue", lazy: () => import("./pages/RevenueOverviewPage") },
+      { path: "revenue/orders", lazy: () => import("./pages/OrdersPage") },
+      { path: "revenue/premium", element: <Navigate to="/admin/revenue" replace /> },
+      { path: "revenue/courses", lazy: () => import("./pages/RevenueCoursesPage") },
+      { path: "revenue/transactions", lazy: () => import("./pages/TransactionsPage") },
+      { path: "revenue/stats", lazy: () => import("./pages/RevenueStatsPage") },
 
       /* Phân tích */
-      { path: "analytics", element: <AdminSectionPage /> },
-      { path: "analytics/attempts", element: <AdminSectionPage /> },
-      { path: "analytics/performance", element: <AdminSectionPage /> },
-      { path: "analytics/parts", element: <AdminSectionPage /> },
-      { path: "analytics/questions", element: <AdminSectionPage /> },
-      { path: "analytics/behavior", element: <AdminSectionPage /> },
+      { path: "analytics", lazy: () => import("./pages/AnalyticsOverviewPage") },
+      { path: "analytics/attempts", lazy: () => import("./pages/AnalyticsAttemptsPage") },
+      { path: "analytics/performance", lazy: () => import("./pages/AnalyticsPerformancePage") },
+      { path: "analytics/parts", lazy: () => import("./pages/AnalyticsPartsPage") },
+      { path: "analytics/questions", lazy: () => import("./pages/AnalyticsQuestionsPage") },
+      { path: "analytics/behavior", lazy: () => import("./pages/AnalyticsBehaviorPage") },
 
       /* Hệ thống */
       { path: "system/roles", lazy: () => import("./pages/RolesPage") },
       { path: "system/notifications/:notificationId?", element: <NotificationCenter /> },
-      { path: "system/toeic-config", element: <AdminSectionPage /> },
-      { path: "system/content-config", element: <AdminSectionPage /> },
-      { path: "system/error-reports", element: <AdminSectionPage /> },
+      { path: "system/toeic-config", lazy: () => import("./pages/ToeicStandardPage") },
+      { path: "system/content-config", lazy: () => import("./pages/ContentInventoryPage") },
+      { path: "system/error-reports", lazy: () => import("./pages/SystemIssuesPage") },
       { path: "system/audit-log", element: <AuditLogsPage /> },
       { path: "system/config", lazy: () => import("./pages/SystemSettingsPage") },
     ],
