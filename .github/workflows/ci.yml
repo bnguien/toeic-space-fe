@@ -40,6 +40,9 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+        env:
+          # Production backends serve class posts (CLASSROOM_POSTS_ENABLED); without this the build hides them.
+          VITE_CLASSROOM_POSTS: "true"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
