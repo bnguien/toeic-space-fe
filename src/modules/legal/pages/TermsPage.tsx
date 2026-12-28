@@ -44,7 +44,7 @@ const SECTIONS: readonly LegalSection[] = [
         </p>
         <p>
           Nếu bạn đã chuyển khoản mà khóa học chưa mở, hãy gửi mã đơn hàng tới{" "}
-          <LegalValue name="supportEmail" />. Yêu cầu hoàn tiền: <LegalValue name="refundPolicy" />.
+          <LegalValue name="supportEmail" />.
         </p>
       </>
     ),
