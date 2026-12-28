@@ -39,10 +39,20 @@ test("terms and privacy pages: public routes, contents and the in-app version", 
       for (const to of ["/terms", "/privacy"]) assert.ok(web.includes(`href="${to}"`), to);
 
       const app = render(`${path}?from=app`);
+      for (const html of [web, app]) {
+        // Every fact is filled in: no "[label]" placeholder in the visible text.
+        assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /\[[^\]]*\]/);
+        assert.doesNotMatch(html, /hoàn tiền/i);
+        assert.match(html, /Có hiệu lực từ 10\.10\.2026/);
+        assert.ok(html.includes('href="mailto:support@toeicspace.vn"'));
+      }
       assert.doesNotMatch(app, /<footer/);
       assert.doesNotMatch(app, /aria-label="(Đường dẫn trang|Trang pháp lý)"/);
       assert.doesNotMatch(app, /href="\/profile/);
     }
+    const privacy = render("/privacy").replace(/<[^>]*>/g, "");
+    assert.match(privacy, /xóa hẳn sau ngày 10\.10\.2027\./);
+    assert.match(privacy, /được giữ đến ngày 10\.10\.2027 để đối soát/);
     assert.ok(render("/terms?from=app").includes('href="/privacy?from=app"'));
     assert.ok(render("/privacy").includes('href="/profile"'));
   } finally {

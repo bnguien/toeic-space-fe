@@ -135,8 +135,8 @@ const SECTIONS: readonly LegalSection[] = [
     body: (
       <p>
         Dữ liệu được giữ trong lúc tài khoản còn hoạt động. Khi tài khoản được xóa theo yêu cầu của
-        bạn, dữ liệu cá nhân bị xóa hẳn sau <LegalValue name="deletedDataRetention" />. Thông tin
-        đơn hàng được giữ thêm <LegalValue name="orderRetention" /> để đối soát.
+        bạn, dữ liệu cá nhân bị xóa hẳn sau ngày <LegalValue name="deletedDataRetention" />. Thông
+        tin đơn hàng được giữ đến ngày <LegalValue name="orderRetention" /> để đối soát.
       </p>
     ),
   },

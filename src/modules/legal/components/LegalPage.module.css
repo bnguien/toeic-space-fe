@@ -275,16 +275,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.pending {
-  padding: 1px 7px;
-  border: 1.5px dashed var(--ui-rose);
-  border-radius: 6px;
-  background: var(--ui-rose-soft);
-  color: var(--ui-rose);
-  font-size: 0.92em;
-  font-weight: 700;
-  white-space: nowrap;
-}
 
 /* Data and service rows */
 .facts {
